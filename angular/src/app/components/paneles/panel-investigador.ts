@@ -1,5 +1,6 @@
 import {DatePipe} from '@angular/common';
-import {Component, computed, inject, signal} from '@angular/core';
+import {Component, inject, signal} from '@angular/core';
+import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {RouterLink} from '@angular/router';
 import {DashboardInvestigador} from '../../models/dashboard-investigador';
 import {ProgresoUsuario} from '../../models/progreso-usuario';
@@ -11,7 +12,7 @@ import {AvistamientoApi, ValidacionService} from '../../servicios/validacion.ser
 // HU-52: panel principal del investigador con los datos de GET /dashboard/investigador
 @Component({
   selector: 'app-panel-investigador',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, ReactiveFormsModule],
   templateUrl: './panel-investigador.html',
   styleUrl: './panel-investigador.css',
 })
@@ -28,20 +29,36 @@ export class PanelInvestigador {
   validacionService: ValidacionService = inject(ValidacionService);
   authService: AuthService = inject(AuthService);
 
+  // HU-52: orden de la tabla de pendientes (se ordena en el frontend)
+  orden = new FormControl<string>('reciente', {nonNullable: true});
+  ultimosPendientes = signal<AvistamientoApi[]>([]);
+
   // El administrador también entra a este panel; el rol viene en la respuesta del backend
-  esAdmin = computed(() => this.dashboard().rol === 'ROLE_ADMIN' || this.authService.rol() === 'ROLE_ADMIN');
-  saludo = computed(() => {
+  esAdmin(): boolean {
+    return this.dashboard().rol === 'ROLE_ADMIN' || this.authService.rol() === 'ROLE_ADMIN';
+  }
+
+  saludo(): string {
     const nombre = this.dashboard().nombre;
     if (nombre) {
       return 'Hola, ' + nombre;
     }
     return this.esAdmin() ? 'Hola, administrador' : 'Hola, investigador';
-  });
+  }
 
-  // Últimos 5 registros pendientes, del más reciente al más antiguo
-  ultimosPendientes = computed(() => [...this.pendientes()]
-    .sort((a, b) => (b.fechaAvistamiento || '').localeCompare(a.fechaAvistamiento || ''))
-    .slice(0, 5));
+  // Últimos 5 registros pendientes según el orden elegido
+  ordenar() {
+    const lista = [...this.pendientes()];
+    const orden = this.orden.value;
+    if (orden === 'especie') {
+      lista.sort((a, b) => (a.nombreEspecie || '').localeCompare(b.nombreEspecie || '', 'es'));
+    } else if (orden === 'antiguo') {
+      lista.sort((a, b) => (a.fechaAvistamiento || '').localeCompare(b.fechaAvistamiento || ''));
+    } else {
+      lista.sort((a, b) => (b.fechaAvistamiento || '').localeCompare(a.fechaAvistamiento || ''));
+    }
+    this.ultimosPendientes.set(lista.slice(0, 5));
+  }
 
   ngOnInit() {
     const idUsuario = this.authService.idUsuario();
@@ -72,9 +89,13 @@ export class PanelInvestigador {
     });
 
     this.validacionService.obtenerPendientes().subscribe({
-      next: data => this.pendientes.set(data),
+      next: data => {
+        this.pendientes.set(data);
+        this.ordenar();
+      },
       error: err => console.log('Error al cargar los pendientes:', err.status)
     });
+    this.orden.valueChanges.subscribe(() => this.ordenar());
   }
 
   iniciales(nombre: string | null): string {

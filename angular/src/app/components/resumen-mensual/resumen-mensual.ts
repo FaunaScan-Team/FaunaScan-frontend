@@ -1,5 +1,6 @@
-import {Component, computed, inject, signal} from '@angular/core';
+import {Component, inject, signal} from '@angular/core';
 import {RouterLink} from '@angular/router';
+import {ReportesPestanas} from '../reportes-api/reportes-pestanas';
 import {ReporteMensual} from '../../models/reporte-mensual';
 import {ResumenMes} from '../../models/resumen-mes';
 import {PanelesService} from '../../servicios/paneles.service';
@@ -12,7 +13,7 @@ const MESES = [
 // HU-19: resumen mensual de biodiversidad con los datos de GET /reportes/mensuales
 @Component({
   selector: 'app-resumen-mensual',
-  imports: [RouterLink],
+  imports: [RouterLink, ReportesPestanas],
   templateUrl: './resumen-mensual.html',
   styleUrl: './resumen-mensual.css',
 })
@@ -39,7 +40,7 @@ export class ResumenMensual {
   }
 
   // El gráfico va del mes más antiguo al más reciente y muestra hasta 12 meses
-  grafico = computed(() => {
+  grafico() {
     const meses = this.reporte().meses.slice(0, 12);
     const maximo = Math.max(1, ...meses.map(mes => mes.totalAvistamientos));
     return meses.map((mes, indice) => ({
@@ -48,12 +49,12 @@ export class ResumenMensual {
       alturaAvistamientos: Math.round(mes.totalAvistamientos * 100 / maximo),
       alturaEspecies: Math.round(mes.totalEspecies * 100 / maximo),
     })).reverse();
-  });
+  }
 
-  promedioMensual = computed(() => {
+  promedioMensual(): number {
     const meses = this.reporte().meses;
     return meses.length === 0 ? 0 : Math.round(this.reporte().totalRegistros * 10 / meses.length) / 10;
-  });
+  }
 
   etiquetaCorta(mes: ResumenMes): string {
     return MESES[mes.mes - 1].slice(0, 3) + ' ' + String(mes.anio).slice(2);

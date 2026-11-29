@@ -84,3 +84,8 @@
 .fs-btn-mini { display: inline-flex; align-items: center; gap: 6px; background: #3b5e99; color: #fff; border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 600; }
 .fs-btn-ancho { display: inline-flex; align-items: center; gap: 8px; background: #eef1f0; color: #2f4e8a; border-radius: 10px; padding: 12px 32px; font-family: var(--font-heading); font-size: 16px; font-weight: 600; }
 .fs-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.fs-muestra--foto { width: 48px; height: 48px; object-fit: cover; border-radius: 10px; display: block; }
+.fs-lugar { max-width: 220px; color: #4a6357; font-size: 13px; }
+.fs-orden { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #4a6357; }
+.fs-orden select { padding: 6px 10px; border: 1px solid #dde8e1; border-radius: 8px; background: #fff; color: #0f1f17; font: inherit; }

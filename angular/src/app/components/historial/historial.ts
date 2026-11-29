@@ -1,4 +1,4 @@
-import {Component, inject, ViewChild} from '@angular/core';
+import {Component, inject, signal, ViewChild} from '@angular/core';
 import {DatePipe} from '@angular/common';
 import {FormBuilder, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {RouterLink} from '@angular/router';
@@ -18,6 +18,8 @@ import {AvistamientoDTO} from '../../models/avistamiento-dto';
 import {AvistamientoCompartido} from '../../models/avistamiento-compartido';
 import {HistorialService} from '../../servicios/historial.service';
 import {AuthService} from '../../servicios/auth.service';
+import {PerfilService} from '../../servicios/perfil.service';
+import {ProgresoUsuario} from '../../models/progreso-usuario';
 
 @Component({
   selector: 'app-historial',
@@ -33,21 +35,25 @@ import {AuthService} from '../../servicios/auth.service';
   styleUrl: './historial.css',
 })
 export class Historial {
-  displayedColumns: string[] = ['favorito', 'nombreEspecie', 'fechaAvistamiento', 'estadoValidacion', 'detalle'];
+  displayedColumns: string[] = ['favorito', 'nombreEspecie', 'fechaAvistamiento', 'direccion', 'estadoValidacion', 'detalle'];
   dataSource: MatTableDataSource<AvistamientoDTO> = new MatTableDataSource<AvistamientoDTO>();
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
   todos: AvistamientoDTO[] = [];
   idsFavoritos: number[] = [];
-  compartidos: AvistamientoCompartido[] = [];
-  compartidosEnviados: AvistamientoCompartido[] = [];
+  compartidos = signal<AvistamientoCompartido[]>([]);
+  compartidosEnviados = signal<AvistamientoCompartido[]>([]);
   cargando: boolean = true;
   filtrosForm: FormGroup;
   fb: FormBuilder = inject(FormBuilder);
   historialService: HistorialService = inject(HistorialService);
   authService: AuthService = inject(AuthService);
   snackBar: MatSnackBar = inject(MatSnackBar);
+  perfilService: PerfilService = inject(PerfilService);
+  progreso = signal<ProgresoUsuario>(new ProgresoUsuario());
+  // El calendario no deja elegir fechas futuras
+  hoy = new Date();
   idUsuario: number = 0;
 
   constructor() {
@@ -64,6 +70,11 @@ export class Historial {
     this.idUsuario = this.authService.idUsuario();
     this.cargarLista();
     this.cargarFavoritos();
+    // HU-23: totales del usuario para las tarjetas de arriba
+    this.perfilService.progreso(this.idUsuario).subscribe({
+      next: data => this.progreso.set(data),
+      error: err => console.log('Error al cargar el progreso:', err.status)
+    });
     if (this.esInvestigador()) {
       this.cargarCompartidos();
     }
@@ -99,11 +110,11 @@ export class Historial {
 
   private cargarCompartidos() {
     this.historialService.compartidosRecibidos(this.idUsuario).subscribe({
-      next: data => this.compartidos = data,
+      next: data => this.compartidos.set(data),
       error: err => console.log('Error al cargar compartidos:', err.status)
     });
     this.historialService.compartidosEnviados(this.idUsuario).subscribe({
-      next: data => this.compartidosEnviados = data,
+      next: data => this.compartidosEnviados.set(data),
       error: err => console.log('Error al cargar compartidos enviados:', err.status)
     });
   }
@@ -156,6 +167,12 @@ export class Historial {
 
   favoritos(): AvistamientoDTO[] {
     return this.todos.filter(av => this.esFavorito(av.idAvistamiento));
+  }
+
+  // Texto del estado con la primera letra en mayúscula
+  textoEstado(estado: string): string {
+    if (!estado) return 'Sin estado';
+    return estado.charAt(0).toUpperCase() + estado.slice(1);
   }
 
   esInvestigador(): boolean {
