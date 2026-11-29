@@ -10,9 +10,10 @@ h3 { font-size: 16px; }
 .acceso-boton--principal { background: #002d1c; color: #fff; }
 .acceso-boton:hover { filter: brightness(.94); }
 .acceso-contenido-acceso { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
-.acceso-contenido-acceso__icono { display: grid; place-items: center; border-radius: 50%; width: 96px; height: 96px; background: #e8eef5; font-size: 46px; }
+.acceso-contenido-acceso__icono { width: 140px; height: 140px; object-fit: contain; }
 .acceso-contenido-acceso h2 { max-width: 590px; font-size: 23px; }
 .acceso-contenido-acceso p { max-width: 590px; color: #53685e; line-height: 1.7; }
 @media (max-width: 600px) {
 .acceso-pagina { padding: calc(var(--nav-height, 68px) + 22px) 16px 50px; }
 }
+.acceso-boton--secundario { background: #fff; color: #002d1c; border-color: #c9d8cf; }

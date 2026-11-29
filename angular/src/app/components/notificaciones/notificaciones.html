@@ -1,150 +1,136 @@
-
 <section class="notificaciones-pagina" aria-labelledby="notif-title">
 
   <div class="notificaciones-encabezado">
     <div>
       <p class="notificaciones-rotulo">Centro de avisos</p>
-      <h1 id="notif-title">Notificaciones</h1>
+      <h1 id="notif-title">Centro de notificaciones</h1>
       <p class="notificaciones-subtitulo">
-        Consulta tus alertas y novedades de FaunaScan.
+        Avisos de validación, alertas de especies y mensajes del administrador.
       </p>
     </div>
 
     <a
       routerLink="/configuracion-notificaciones"
       class="notificaciones-boton notificaciones-boton--secundario">
-      ⚙ Configurar
+      Configurar notificaciones
     </a>
   </div>
 
-  <p class="notificaciones-aviso-prototipo">
-    Notificaciones obtenidas desde la API de FaunaScan.
-    <strong>No leídas: {{ noLeidas }}</strong>
-  </p>
-
-  <div class="notificaciones-resumen"
-       aria-label="Resumen de notificaciones">
-
-    <div class="notificaciones-estadistica">
-      <strong>{{ contar('criticas') }}</strong>
-      <span>Críticas</span>
+  <div class="notificaciones-barra">
+    <div class="notificaciones-pestanas" role="group" aria-label="Filtrar notificaciones">
+      @for (opcion of filtros; track opcion.valor) {
+        <button
+          type="button"
+          class="notificaciones-pestana"
+          [class.notificaciones-pestana--active]="filtro === opcion.valor"
+          [attr.aria-pressed]="filtro === opcion.valor"
+          (click)="filtro = opcion.valor">
+          {{ opcion.texto }}
+          <span class="notificaciones-pestana__total">
+            {{ opcion.valor === 'todas' ? notificaciones.length : contar(opcion.valor) }}
+          </span>
+        </button>
+      }
     </div>
-
-    <div class="notificaciones-estadistica">
-      <strong>{{ contar('sistema') }}</strong>
-      <span>Sistema</span>
-    </div>
-
-    <div class="notificaciones-estadistica">
-      <strong>{{ contar('alertas') }}</strong>
-      <span>Alertas</span>
-    </div>
-
-  </div>
-
-  <div class="notificaciones-acciones">
     <button
       type="button"
-      class="notificaciones-boton notificaciones-boton--secundario"
+      class="notificaciones-enlace"
       [disabled]="cargando"
       (click)="actualizar()">
-      Actualizar notificaciones
+      Actualizar
     </button>
   </div>
 
-  <div class="notificaciones-pestanas"
-       role="group"
-       aria-label="Filtrar notificaciones">
-
-    @for (opcion of filtros; track opcion.valor) {
-      <button
-        type="button"
-        class="notificaciones-pestana"
-        [class.notificaciones-pestana--active]="filtro === opcion.valor"
-        [attr.aria-pressed]="filtro === opcion.valor"
-        (click)="filtro = opcion.valor">
-        {{ opcion.texto }}
-      </button>
-    }
-
-  </div>
-
   @if (error) {
-    <p class="notificaciones-error" role="alert">
-      {{ error }}
-    </p>
+    <p class="notificaciones-error" role="alert">{{ error }}</p>
   }
 
-  @if (cargando) {
-    <div class="notificaciones-vacio" role="status">
-      Cargando notificaciones...
-    </div>
-  } @else if (!error && visibles.length === 0) {
-    <div class="notificaciones-vacio" role="status">
-      No hay notificaciones para este filtro.
-    </div>
-  } @else {
-    <ul class="notificaciones-lista"
-        aria-label="Notificaciones recibidas">
+  <div class="notificaciones-columnas">
+    <div>
+      @if (cargando) {
+        <div class="notificaciones-vacio" role="status">Cargando notificaciones...</div>
+      } @else if (!error && visibles.length === 0) {
+        <div class="notificaciones-vacio" role="status">
+          @if (filtro === 'sistema') {
+            No hay avisos del sistema. Aparecen aquí cuando el administrador envía un mensaje de mantenimiento.
+          } @else {
+            No hay notificaciones para este filtro.
+          }
+        </div>
+      } @else {
+        <ul class="notificaciones-lista" aria-label="Notificaciones recibidas">
+          @for (notif of visibles; track notif.idNotificacion) {
+            <li
+              class="notificaciones-tarjeta notificaciones-notificacion"
+              [class.notificaciones-notificacion--leida]="notif.leido">
 
-      @for (notif of visibles; track notif.idNotificacion) {
+              <img class="notificaciones-icono" alt="" width="44" height="44"
+                   [src]="categoria(notif) === 'criticas' ? 'assets/images/iconos/notif-critica.png' :
+                          categoria(notif) === 'sistema' ? 'assets/images/iconos/notif-sistema.png' : 'assets/images/iconos/notif-recordatorio.png'">
 
-        <li
-          class="notificaciones-tarjeta notificaciones-notificacion"
-          [class.notificaciones-notificacion--sin-leer]="!notif.leido">
+              <div class="notificaciones-contenido">
+                <div class="notificaciones-fila">
+                  <span class="notificaciones-etiqueta notificaciones-etiqueta--{{ categoria(notif) }}">
+                    {{ textoCategoria(notif) }}
+                  </span>
+                  <small>{{ haceCuanto(notif.fechaCreacion) }}</small>
+                  @if (notif.leido) {
+                    <small class="notificaciones-leida">Leída</small>
+                  } @else {
+                    <span class="notificaciones-punto" aria-label="Sin leer"></span>
+                  }
+                </div>
 
-          <span class="notificaciones-icono" aria-hidden="true">
-            {{ categoria(notif) === 'criticas' ? '⚠️' :
-               categoria(notif) === 'sistema' ? '⚙️' : '🔔' }}
-          </span>
+                <p class="notificaciones-titulo">{{ notif.tipo }}</p>
+                <p>{{ notif.mensaje }}</p>
+                <small>{{ notif.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</small>
 
-          <div class="notificaciones-contenido">
-
-            <div class="notificaciones-fila">
-              <strong>{{ notif.tipo }}</strong>
-
-              <span class="notificaciones-etiqueta">
-                {{ categoria(notif) }}
-              </span>
-
-              @if (!notif.leido) {
-                <span class="notificaciones-etiqueta">
-                  Nueva
-                </span>
-              }
-            </div>
-
-            <p>{{ notif.mensaje }}</p>
-
-            <small>
-              {{ notif.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}
-            </small>
-
-            <div class="notificaciones-acciones notificaciones-acciones--pequeno">
-
-              @if (!notif.leido) {
-                <button
-                  type="button"
-                  class="notificaciones-enlace"
-                  (click)="marcarLeida(notif.idNotificacion)">
-                  Marcar como leída
-                </button>
-              }
-
-              <button
-                type="button"
-                class="notificaciones-enlace"
-                (click)="eliminar(notif.idNotificacion)">
-                Eliminar
-              </button>
-
-            </div>
-
-          </div>
-        </li>
+                <div class="notificaciones-acciones notificaciones-acciones--pequeno">
+                  @if (!notif.leido) {
+                    <button
+                      type="button"
+                      class="notificaciones-boton notificaciones-boton--principal"
+                      (click)="marcarLeida(notif.idNotificacion)">
+                      Marcar como leída
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="notificaciones-boton notificaciones-boton--gris"
+                    (click)="eliminar(notif.idNotificacion)">
+                    Eliminar
+                  </button>
+                </div>
+              </div>
+            </li>
+          }
+        </ul>
       }
+    </div>
 
-    </ul>
-  }
-
+    <aside class="notificaciones-resumen-panel" aria-labelledby="resumen-title">
+      <h2 id="resumen-title">Resumen de avisos</h2>
+      <div class="notificaciones-resumen">
+        <div class="notificaciones-estadistica notificaciones-estadistica--roja">
+          <span>Críticas</span>
+          <strong>{{ contar('criticas') }}</strong>
+        </div>
+        <div class="notificaciones-estadistica">
+          <span>Sin leer</span>
+          <strong>{{ noLeidas }}</strong>
+        </div>
+        <div class="notificaciones-estadistica">
+          <span>Sistema</span>
+          <strong>{{ contar('sistema') }}</strong>
+        </div>
+        <div class="notificaciones-estadistica">
+          <span>Alertas</span>
+          <strong>{{ contar('alertas') }}</strong>
+        </div>
+      </div>
+      @if (noLeidas === 0 && !cargando) {
+        <p class="notificaciones-al-dia">Estás al día: no tienes notificaciones sin leer.</p>
+      }
+    </aside>
+  </div>
 </section>

@@ -102,6 +102,25 @@ private actualizarNoLeidas(idUsuario: number): void {
     );
   }
 
+  // Texto de la etiqueta de cada tipo
+  textoCategoria(notificacion: NotificacionApi): string {
+    const categoria = this.categoria(notificacion);
+    if (categoria === 'criticas') return 'Alerta crítica';
+    if (categoria === 'sistema') return 'Aviso del sistema';
+    return 'Alerta';
+  }
+
+  // "hace X" a partir de la fecha de creación
+  haceCuanto(fecha: string): string {
+    if (!fecha) return '';
+    const minutos = Math.floor((Date.now() - new Date(fecha).getTime()) / 60000);
+    if (minutos < 60) return 'Hace ' + Math.max(minutos, 1) + ' min';
+    const horas = Math.floor(minutos / 60);
+    if (horas < 24) return 'Hace ' + horas + (horas === 1 ? ' hora' : ' horas');
+    const dias = Math.floor(horas / 24);
+    return 'Hace ' + dias + (dias === 1 ? ' día' : ' días');
+  }
+
   contar(categoria: Filtro): number {
     return this.notificaciones.filter(
       n => this.categoria(n) === categoria
