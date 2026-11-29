@@ -69,6 +69,8 @@ export class Observaciones implements OnInit, OnDestroy {
   private temporizador?: ReturnType<typeof setTimeout>;
   // Notas que había antes de empezar a dictar; lo dictado se pone a continuación
   private notasAntesDeDictar = '';
+  // true cuando en esta sesión de dictado ya llegó algún texto
+  private recibioTexto = false;
 
   ngOnInit(): void {
     // El navegador trae el reconocimiento de voz como SpeechRecognition (o webkitSpeechRecognition en Chrome)
@@ -85,6 +87,11 @@ export class Observaciones implements OnInit, OnDestroy {
       this.reconocimiento.onend = () => this.escuchando.set(false);
       this.reconocimiento.onerror = (evento: any) => {
         this.escuchando.set(false);
+        // 'aborted': se detuvo a propósito. 'no-speech' después de recibir texto: Chrome siguió escuchando y ya no oyó nada.
+        // En los dos casos el dictado salió bien, así que no se muestra error.
+        if (evento.error === 'aborted' || (evento.error === 'no-speech' && this.recibioTexto)) {
+          return;
+        }
         // 'not-allowed': el navegador bloquea el micrófono (página sin HTTPS o sin permiso del usuario)
         if (evento.error === 'not-allowed') {
           this.mensajeDictado.set('El micrófono está bloqueado: el navegador solo lo permite en HTTPS y con tu permiso. Escribe las notas a mano.');
@@ -170,6 +177,7 @@ export class Observaciones implements OnInit, OnDestroy {
     this.mensajeDictado.set('');
     const notasActuales = this.formulario.controls.notas.value;
     this.notasAntesDeDictar = notasActuales ? notasActuales.trimEnd() : '';
+    this.recibioTexto = false;
     this.escuchando.set(true);
     this.reconocimiento.start();
   }
@@ -179,6 +187,7 @@ export class Observaciones implements OnInit, OnDestroy {
     for (let i = 0; i < resultados.length; i++) {
       texto = texto + resultados[i][0].transcript;
     }
+    this.recibioTexto = true;
     const notas = this.formulario.controls.notas;
     const inicio = this.notasAntesDeDictar ? this.notasAntesDeDictar + ' ' : '';
     notas.setValue((inicio + texto.trim()).slice(0, 500));
