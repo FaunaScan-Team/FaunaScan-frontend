@@ -1,5 +1,5 @@
 import {DatePipe} from '@angular/common';
-import {Component, computed, inject, signal} from '@angular/core';
+import {Component, inject, signal} from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {Contribucion} from '../../models/contribucion';
 import {ProgresoUsuario} from '../../models/progreso-usuario';
@@ -28,18 +28,23 @@ export class MiContribucion {
   historialService: HistorialService = inject(HistorialService);
   authService: AuthService = inject(AuthService);
 
-  logros = computed(() => calcularLogros(this.progreso(), this.contribucion().avistamientosValidados));
-  alcanzados = computed(() => this.logros().filter(logro => logro.alcanzado));
+  logros() {
+    return calcularLogros(this.progreso(), this.contribucion().avistamientosValidados);
+  }
+
+  alcanzados() {
+    return this.logros().filter(logro => logro.alcanzado);
+  }
 
   // Dona de validados, pendientes y rechazados con conic-gradient
-  dona = computed(() => {
+  dona(): string {
     const c = this.contribucion();
     const total = c.avistamientosValidados + c.avistamientosPendientes + c.avistamientosRechazados;
     if (total === 0) return '#e1e7e4';
     const v = (c.avistamientosValidados / total) * 360;
     const p = v + (c.avistamientosPendientes / total) * 360;
     return 'conic-gradient(#002d1c 0deg ' + v + 'deg, #c98a12 ' + v + 'deg ' + p + 'deg, #c62828 ' + p + 'deg 360deg)';
-  });
+  }
 
   porcentajeDe(valor: number): string {
     const total = this.contribucion().totalAvistamientos;

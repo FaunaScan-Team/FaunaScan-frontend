@@ -63,7 +63,7 @@
         </div>
       </div>
       <div class="fs-merito__nivel">
-        <span aria-hidden="true">🏅</span>
+        <img class="fs-merito__icono" src="assets/images/iconos/logro-centinela.png" alt="" width="48" height="48">
         <strong>Nivel {{ alcanzados().length }}</strong>
         <small>{{ alcanzados().length > 0 ? alcanzados()[alcanzados().length - 1].titulo : 'Sin insignias aún' }}</small>
       </div>
@@ -101,7 +101,7 @@
         <div class="fs-panel__cuerpo fs-insignias">
           @for (logro of logros(); track logro.titulo) {
             <div class="fs-insignia" [class.fs-insignia--bloqueada]="!logro.alcanzado">
-              <span aria-hidden="true">{{ logro.icono }}</span>
+              <img class="fs-insignia__icono" [src]="logro.icono" alt="" width="44" height="44">
               <div><strong>{{ logro.titulo }}</strong><small>{{ logro.detalle }}</small></div>
             </div>
           }
@@ -124,9 +124,22 @@
           <div class="fs-muestras">
             @for (av of ultimos(); track av.idAvistamiento) {
               <a class="fs-muestra-card" [routerLink]="['/avistamientos', av.idAvistamiento]">
-                <span [class]="'fs-badge ' + claseEstado(av.estadoValidacion)">{{ etiquetaEstado(av.estadoValidacion) }}</span>
-                <strong>{{ av.nombreEspecie }}</strong>
-                <small>{{ av.fechaAvistamiento | date:'dd/MM/yyyy HH:mm' }}</small>
+                <span class="fs-muestra-card__foto">
+                  @if (av.rutaImagen) {
+                    <img [src]="av.rutaImagen" [alt]="av.nombreEspecie" loading="lazy">
+                  }
+                  <span [class]="'fs-badge fs-muestra-card__estado ' + claseEstado(av.estadoValidacion)">{{ etiquetaEstado(av.estadoValidacion) }}</span>
+                </span>
+                <span class="fs-muestra-card__texto">
+                  @if (av.nombreCientifico) {
+                    <em>{{ av.nombreCientifico }}</em>
+                  }
+                  <strong>{{ av.nombreEspecie }}</strong>
+                  @if (av.direccion) {
+                    <small>{{ av.direccion }}</small>
+                  }
+                  <small>{{ av.fechaAvistamiento | date:'dd/MM/yyyy HH:mm' }}</small>
+                </span>
               </a>
             }
           </div>
