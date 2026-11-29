@@ -26,13 +26,13 @@
           <div class="role-selector" role="group" aria-labelledby="rol-label">
             <label class="role-card" [class.selected]="registroForm.value.idRol === rolInvestigador">
               <input type="radio" formControlName="idRol" [value]="rolInvestigador">
-              <span class="role-card__icon">🔬</span>
+              <img class="role-card__icon" src="assets/images/iconos/rol-investigador.png" alt="" width="56" height="56">
               <span class="role-card__title">Investigador</span>
               <span class="role-card__sub">Científico o académico</span>
             </label>
             <label class="role-card" [class.selected]="registroForm.value.idRol === rolVoluntario">
               <input type="radio" formControlName="idRol" [value]="rolVoluntario">
-              <span class="role-card__icon">🌿</span>
+              <img class="role-card__icon" src="assets/images/iconos/rol-voluntario.png" alt="" width="56" height="56">
               <span class="role-card__title">Voluntario</span>
               <span class="role-card__sub">Ciudadano colaborador</span>
             </label>
