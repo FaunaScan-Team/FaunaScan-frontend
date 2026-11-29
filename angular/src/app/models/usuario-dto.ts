@@ -11,4 +11,5 @@ export class UsuarioDTO {
   estado: boolean = true;
   urlCredencial: string = '';
   preferenciasNotificaciones: string = '';
+  solicitudRestablecimiento: boolean = false;
 }

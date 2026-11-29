@@ -1,0 +1,232 @@
+<section class="adm-page" aria-labelledby="adm-catalogo-titulo">
+  <header class="adm-encabezado">
+    <div>
+      <a routerLink="/panel/admin" class="adm-volver">← Panel del administrador</a>
+      <h1 id="adm-catalogo-titulo">Catálogo de especies</h1>
+      <p class="adm-muted">Agrega, edita o elimina especies, familias y categorías de conservación.</p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="adm-error" role="alert">{{ error() }}</p>
+  }
+
+  <div class="adm-pestanas" role="tablist" aria-label="Secciones del catálogo">
+    <button type="button" role="tab" class="adm-pestana" [class.adm-pestana--activa]="pestana() === 'especies'"
+      [attr.aria-selected]="pestana() === 'especies'" (click)="cambiarPestana('especies')">Especies ({{ especies.data.length }})</button>
+    <button type="button" role="tab" class="adm-pestana" [class.adm-pestana--activa]="pestana() === 'familias'"
+      [attr.aria-selected]="pestana() === 'familias'" (click)="cambiarPestana('familias')">Familias ({{ familias.data.length }})</button>
+    <button type="button" role="tab" class="adm-pestana" [class.adm-pestana--activa]="pestana() === 'categorias'"
+      [attr.aria-selected]="pestana() === 'categorias'" (click)="cambiarPestana('categorias')">Categorías de conservación ({{ categorias.data.length }})</button>
+  </div>
+
+  <!-- Formulario de especie -->
+  @if (formularioAbierto() === 'especies') {
+    <form class="adm-tarjeta adm-form adm-form--rejilla" [formGroup]="especieForm" (ngSubmit)="guardarEspecie()" aria-labelledby="adm-form-especie">
+      <h2 id="adm-form-especie" class="adm-form__titulo">{{ especieForm.value.idEspecie ? 'Editar especie' : 'Nueva especie' }}</h2>
+      <div class="adm-campo">
+        <label for="nombreComun">Nombre común *</label>
+        <input id="nombreComun" class="adm-input" formControlName="nombreComun" maxlength="100" />
+        @if (especieForm.controls['nombreComun'].invalid && especieForm.controls['nombreComun'].touched) {
+          <p class="adm-error-campo">Obligatorio, máximo 100 caracteres.</p>
+        }
+      </div>
+      <div class="adm-campo">
+        <label for="nombreCientifico">Nombre científico *</label>
+        <input id="nombreCientifico" class="adm-input" formControlName="nombreCientifico" maxlength="150" />
+        @if (especieForm.controls['nombreCientifico'].invalid && especieForm.controls['nombreCientifico'].touched) {
+          <p class="adm-error-campo">Obligatorio, máximo 150 caracteres.</p>
+        }
+      </div>
+      <div class="adm-campo">
+        <label for="idFamilia">Familia *</label>
+        <select id="idFamilia" class="adm-input" formControlName="idFamilia">
+          <option [ngValue]="null" disabled>Elige una familia</option>
+          @for (f of familias.data; track f.idFamilia) {
+            <option [ngValue]="f.idFamilia">{{ f.nombre }}</option>
+          }
+        </select>
+        @if (especieForm.controls['idFamilia'].invalid && especieForm.controls['idFamilia'].touched) {
+          <p class="adm-error-campo">Elige la familia.</p>
+        }
+      </div>
+      <div class="adm-campo">
+        <label for="idCategoria">Categoría de conservación *</label>
+        <select id="idCategoria" class="adm-input" formControlName="idCategoria">
+          <option [ngValue]="null" disabled>Elige una categoría</option>
+          @for (c of categorias.data; track c.idCategoria) {
+            <option [ngValue]="c.idCategoria">{{ c.nombre }}</option>
+          }
+        </select>
+        @if (especieForm.controls['idCategoria'].invalid && especieForm.controls['idCategoria'].touched) {
+          <p class="adm-error-campo">Elige la categoría.</p>
+        }
+      </div>
+      <div class="adm-campo adm-campo--ancho">
+        <span class="adm-etiqueta">Foto de la especie</span>
+        <div class="adm-foto">
+          @if (fotoActual() && !nombreFoto()) {
+            <img [src]="fotoActual()" alt="Foto actual de la especie" class="adm-foto__previa" />
+          }
+          <label class="adm-selector" for="foto-especie">
+            {{ nombreFoto() ? 'Cambiar foto' : 'Adjuntar foto' }}
+            <input id="foto-especie" type="file" accept="image/jpeg,image/png,image/webp" (change)="elegirFoto($event)" />
+          </label>
+          @if (nombreFoto()) {
+            <span class="adm-muted">Foto elegida: <strong>{{ nombreFoto() }}</strong></span>
+            <button type="button" class="adm-boton adm-boton--borde" (click)="quitarFoto()">Quitar</button>
+          }
+        </div>
+        <p class="adm-muted">JPG, PNG o WEBP de hasta 5 MB. Se guarda en Cloudinary.</p>
+        @if (errorFoto()) {
+          <p class="adm-error-campo" role="alert">{{ errorFoto() }}</p>
+        }
+      </div>
+      <div class="adm-campo adm-campo--ancho">
+        <label for="pistasIdentificacion">Pistas de identificación</label>
+        <textarea id="pistasIdentificacion" class="adm-input" rows="3" maxlength="500" formControlName="pistasIdentificacion"
+          placeholder="Rasgos que ayudan a reconocerla: color, tamaño, sonido…"></textarea>
+      </div>
+      <div class="adm-form__acciones adm-campo--ancho">
+        <button type="submit" class="adm-boton" [disabled]="guardando()">{{ guardando() ? 'Guardando…' : 'Guardar' }}</button>
+        <button type="button" class="adm-boton adm-boton--borde" (click)="cerrarFormulario()">Cancelar</button>
+      </div>
+    </form>
+  }
+
+  <!-- Formulario de familia o categoría -->
+  @if (formularioAbierto() === 'familias' || formularioAbierto() === 'categorias') {
+    <form class="adm-tarjeta adm-form adm-form--rejilla" [formGroup]="simpleForm" (ngSubmit)="guardarSimple()" aria-labelledby="adm-form-simple">
+      <h2 id="adm-form-simple" class="adm-form__titulo">
+        {{ simpleForm.value.id ? 'Editar' : 'Nueva' }} {{ formularioAbierto() === 'familias' ? 'familia' : 'categoría de conservación' }}
+      </h2>
+      <div class="adm-campo">
+        <label for="nombre">Nombre *</label>
+        <input id="nombre" class="adm-input" formControlName="nombre" maxlength="100" />
+        @if (simpleForm.controls['nombre'].invalid && simpleForm.controls['nombre'].touched) {
+          <p class="adm-error-campo">Obligatorio, máximo 100 caracteres.</p>
+        }
+      </div>
+      <div class="adm-campo">
+        <label for="descripcion">Descripción</label>
+        <input id="descripcion" class="adm-input" formControlName="descripcion" maxlength="255" />
+      </div>
+      <div class="adm-form__acciones adm-campo--ancho">
+        <button type="submit" class="adm-boton" [disabled]="guardando()">{{ guardando() ? 'Guardando…' : 'Guardar' }}</button>
+        <button type="button" class="adm-boton adm-boton--borde" (click)="cerrarFormulario()">Cancelar</button>
+      </div>
+    </form>
+  }
+
+  <!-- Especies -->
+  <div class="adm-tarjeta" [hidden]="pestana() !== 'especies'" role="tabpanel">
+    <div class="adm-tarjeta__cabecera">
+      <h2>Especies</h2>
+      <button type="button" class="adm-boton" (click)="nuevaEspecie()">+ Nueva especie</button>
+    </div>
+    <div class="adm-tabla__scroll">
+      <table mat-table [dataSource]="especies" matSort class="adm-tabla" aria-label="Especies del catálogo">
+        <ng-container matColumnDef="imagenReferencia">
+          <th mat-header-cell *matHeaderCellDef>Foto</th>
+          <td mat-cell *matCellDef="let e">
+            @if (e.imagenReferencia) {
+              <img [src]="e.imagenReferencia" [alt]="e.nombreComun" class="adm-miniatura" loading="lazy" />
+            } @else {
+              <span class="adm-miniatura adm-miniatura--vacia" aria-hidden="true">—</span>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="nombreComun">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Nombre común</th>
+          <td mat-cell *matCellDef="let e">{{ e.nombreComun }}</td>
+        </ng-container>
+        <ng-container matColumnDef="nombreCientifico">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Nombre científico</th>
+          <td mat-cell *matCellDef="let e"><em>{{ e.nombreCientifico }}</em></td>
+        </ng-container>
+        <ng-container matColumnDef="nombreFamilia">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Familia</th>
+          <td mat-cell *matCellDef="let e">{{ e.nombreFamilia }}</td>
+        </ng-container>
+        <ng-container matColumnDef="nombreCategoria">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Categoría</th>
+          <td mat-cell *matCellDef="let e"><span class="adm-sello">{{ e.nombreCategoria }}</span></td>
+        </ng-container>
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef>Acciones</th>
+          <td mat-cell *matCellDef="let e">
+            <div class="adm-lista__acciones">
+              <button type="button" class="adm-boton adm-boton--borde" (click)="editarEspecie(e)">Editar</button>
+              <button type="button" class="adm-boton adm-boton--peligro" (click)="eliminarEspecie(e)">Eliminar</button>
+            </div>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columnasEspecies"></tr>
+        <tr mat-row *matRowDef="let fila; columns: columnasEspecies"></tr>
+      </table>
+    </div>
+    <mat-paginator [pageSizeOptions]="[10, 20, 50]" aria-label="Páginas de especies"></mat-paginator>
+  </div>
+
+  <!-- Familias -->
+  <div class="adm-tarjeta" [hidden]="pestana() !== 'familias'" role="tabpanel">
+    <div class="adm-tarjeta__cabecera">
+      <h2>Familias</h2>
+      <button type="button" class="adm-boton" (click)="nuevoSimple()">+ Nueva familia</button>
+    </div>
+    <div class="adm-tabla__scroll">
+      <table mat-table [dataSource]="familias" class="adm-tabla" aria-label="Familias">
+        <ng-container matColumnDef="nombre">
+          <th mat-header-cell *matHeaderCellDef>Nombre</th>
+          <td mat-cell *matCellDef="let f">{{ f.nombre }}</td>
+        </ng-container>
+        <ng-container matColumnDef="descripcion">
+          <th mat-header-cell *matHeaderCellDef>Descripción</th>
+          <td mat-cell *matCellDef="let f">{{ f.descripcion || '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef>Acciones</th>
+          <td mat-cell *matCellDef="let f">
+            <div class="adm-lista__acciones">
+              <button type="button" class="adm-boton adm-boton--borde" (click)="editarFamilia(f)">Editar</button>
+              <button type="button" class="adm-boton adm-boton--peligro" (click)="eliminarFamilia(f)">Eliminar</button>
+            </div>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columnasSimples"></tr>
+        <tr mat-row *matRowDef="let fila; columns: columnasSimples"></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Categorías de conservación -->
+  <div class="adm-tarjeta" [hidden]="pestana() !== 'categorias'" role="tabpanel">
+    <div class="adm-tarjeta__cabecera">
+      <h2>Categorías de conservación</h2>
+      <button type="button" class="adm-boton" (click)="nuevoSimple()">+ Nueva categoría</button>
+    </div>
+    <div class="adm-tabla__scroll">
+      <table mat-table [dataSource]="categorias" class="adm-tabla" aria-label="Categorías de conservación">
+        <ng-container matColumnDef="nombre">
+          <th mat-header-cell *matHeaderCellDef>Nombre</th>
+          <td mat-cell *matCellDef="let c">{{ c.nombre }}</td>
+        </ng-container>
+        <ng-container matColumnDef="descripcion">
+          <th mat-header-cell *matHeaderCellDef>Descripción</th>
+          <td mat-cell *matCellDef="let c">{{ c.descripcion || '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef>Acciones</th>
+          <td mat-cell *matCellDef="let c">
+            <div class="adm-lista__acciones">
+              <button type="button" class="adm-boton adm-boton--borde" (click)="editarCategoria(c)">Editar</button>
+              <button type="button" class="adm-boton adm-boton--peligro" (click)="eliminarCategoria(c)">Eliminar</button>
+            </div>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columnasSimples"></tr>
+        <tr mat-row *matRowDef="let fila; columns: columnasSimples"></tr>
+      </table>
+    </div>
+  </div>
+</section>
