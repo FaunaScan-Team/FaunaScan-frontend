@@ -1,0 +1,112 @@
+<section class="adm-page" aria-labelledby="adm-usuarios-titulo">
+  <header class="adm-encabezado">
+    <div>
+      <a routerLink="/panel/admin" class="adm-volver">← Panel del administrador</a>
+      <h1 id="adm-usuarios-titulo">Usuarios</h1>
+      <p class="adm-muted">Activa, desactiva o elimina las cuentas de la plataforma.</p>
+    </div>
+    <span class="adm-sello adm-sello--azul adm-sello--sin-punto">{{ dataSource.filteredData.length }} usuarios</span>
+  </header>
+
+  @if (error()) {
+    <p class="adm-error" role="alert">{{ error() }}</p>
+  }
+
+  <form [formGroup]="filtroForm" class="adm-filtros" (ngSubmit)="filtrar()">
+    <div class="adm-campo">
+      <label for="texto">Buscar</label>
+      <input id="texto" class="adm-input" type="search" formControlName="texto" placeholder="Nombre o correo" />
+    </div>
+    <div class="adm-campo">
+      <label for="rol">Rol</label>
+      <select id="rol" class="adm-input" formControlName="rol">
+        <option value="">Todos</option>
+        <option value="ROLE_VOLUNTARIO">Voluntario</option>
+        <option value="ROLE_INVESTIGADOR">Investigador</option>
+        <option value="ROLE_ADMIN">Administrador</option>
+      </select>
+    </div>
+  </form>
+
+  <div class="adm-tarjeta adm-tabla__scroll">
+    <table mat-table [dataSource]="dataSource" matSort class="adm-tabla" aria-label="Usuarios registrados">
+      <ng-container matColumnDef="nombre">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Nombre y apellido</th>
+        <td mat-cell *matCellDef="let u">{{ u.nombre }} {{ u.apellido }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="correo">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Correo</th>
+        <td mat-cell *matCellDef="let u">{{ u.correo }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="nombreRol">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Rol</th>
+        <td mat-cell *matCellDef="let u">
+          <span class="adm-sello" [class.adm-sello--azul]="u.nombreRol === 'ROLE_INVESTIGADOR'"
+            [class.adm-sello--naranja]="u.nombreRol === 'ROLE_ADMIN'">{{ nombreRol(u.nombreRol) }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="fechaRegistro">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Registro</th>
+        <td mat-cell *matCellDef="let u">{{ u.fechaRegistro | date:'dd/MM/yyyy' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="urlCredencial">
+        <th mat-header-cell *matHeaderCellDef>Credencial y solicitudes</th>
+        <td mat-cell *matCellDef="let u">
+          <div class="adm-solicitudes">
+            @if (u.urlCredencial) {
+              <a [href]="u.urlCredencial" target="_blank" rel="noopener" class="adm-enlace">Ver credencial</a>
+            } @else if (u.nombreRol === 'ROLE_INVESTIGADOR') {
+              <span class="adm-muted">Sin credencial</span>
+            }
+            @if (pideSerInvestigador(u)) {
+              <span class="adm-sello adm-sello--naranja">Pide ser investigador</span>
+            }
+            @if (u.solicitudRestablecimiento) {
+              <span class="adm-sello adm-sello--naranja">Pide nueva contraseña</span>
+            }
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Estado</th>
+        <td mat-cell *matCellDef="let u">
+          <span class="adm-sello" [class.adm-sello--azul]="u.estado" [class.adm-sello--naranja]="!u.estado">
+            {{ u.estado ? 'Activa' : 'Desactivada' }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef>Acciones</th>
+        <td mat-cell *matCellDef="let u">
+          <div class="adm-lista__acciones">
+            @if (pideSerInvestigador(u)) {
+              <button type="button" class="adm-boton" (click)="aprobarInvestigador(u)"
+                [disabled]="procesandoId() === u.idUsuario">Aprobar como investigador</button>
+            }
+            @if (u.solicitudRestablecimiento) {
+              <button type="button" class="adm-boton" (click)="restablecerContrasena(u)"
+                [disabled]="procesandoId() === u.idUsuario">Restablecer contraseña</button>
+            }
+            <button type="button" class="adm-boton adm-boton--borde" (click)="cambiarEstado(u)"
+              [disabled]="esYo(u) || procesandoId() === u.idUsuario">{{ u.estado ? 'Desactivar' : 'Activar' }}</button>
+            <button type="button" class="adm-boton adm-boton--peligro" (click)="eliminar(u)"
+              [disabled]="esYo(u) || procesandoId() === u.idUsuario">Eliminar</button>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell adm-muted" [attr.colspan]="columnas.length">No hay usuarios que coincidan con el filtro.</td>
+      </tr>
+    </table>
+    <mat-paginator [pageSizeOptions]="[10, 20, 50]" aria-label="Páginas de usuarios"></mat-paginator>
+  </div>
+</section>

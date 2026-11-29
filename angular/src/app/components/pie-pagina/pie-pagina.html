@@ -13,7 +13,7 @@
           <h2 class="footer__col-title">Producto</h2>
           <ul class="footer__links" role="list">
             <li><a routerLink="/" fragment="monitoreo">Funcionalidades</a></li>
-            <li><a routerLink="/" fragment="impacto">Cómo funciona</a></li>
+            <li><a routerLink="/" fragment="como-funciona">Cómo funciona</a></li>
           </ul>
         </nav>
 
@@ -29,10 +29,9 @@
         <nav aria-label="Legal">
           <h2 class="footer__col-title">Legal</h2>
           <ul class="footer__links" role="list">
-            <li><a routerLink="/terminos" fragment="privacidad">{{ idioma.t('pie.privacidad') }}</a></li>
-            <li><a routerLink="/terminos">{{ idioma.t('pie.terminos') }}</a></li>
+            <li><a routerLink="/terminos" fragment="privacidad">Política de privacidad</a></li>
+            <li><a routerLink="/terminos">Términos y condiciones</a></li>
             <li><span>Contacto</span></li>
-            <li><button type="button" (click)="idioma.cambiar('es')" aria-label="Español">ES</button> | <button type="button" (click)="idioma.cambiar('en')" aria-label="English">EN</button></li>
           </ul>
         </nav>
       </div>

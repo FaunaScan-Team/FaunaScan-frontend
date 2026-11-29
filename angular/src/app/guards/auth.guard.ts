@@ -26,3 +26,17 @@ export const investigadorGuard: CanActivateFn = () => {
   }
   return router.createUrlTree(['/acceso-restringido']);
 };
+
+// Solo deja pasar al administrador (pantallas de gestión).
+// El backend vuelve a validar con @PreAuthorize("hasRole('ADMIN')").
+export const adminGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+  if (!authService.estaLogueado()) {
+    return router.createUrlTree(['/login']);
+  }
+  if (authService.rol() === 'ROLE_ADMIN') {
+    return true;
+  }
+  return router.createUrlTree(['/acceso-restringido']);
+};

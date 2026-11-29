@@ -10,13 +10,22 @@
           <span></span><span></span><span></span>
         </button>
         <nav class="app-topbar__acciones" aria-label="Accesos de la cuenta">
-          <a routerLink="/notificaciones" class="app-topbar__accion">
-            <img src="assets/icons/Notificaciones.png" alt="" width="20" height="20">
-            Notificaciones
+          <a routerLink="/notificaciones" class="app-topbar__campana"
+             [attr.aria-label]="'Notificaciones: ' + noLeidas() + ' sin leer'">
+            <img src="assets/icons/Notificaciones.png" alt="" width="24" height="24">
+            @if (noLeidas() > 0) {
+              <span class="app-topbar__contador">{{ noLeidas() }}</span>
+            }
           </a>
-          <a routerLink="/perfil" class="app-topbar__accion">
-            <img src="assets/icons/Perfil.png" alt="" width="20" height="20">
-            Perfil
+          <span class="app-topbar__separador" aria-hidden="true"></span>
+          <a routerLink="/perfil" class="app-topbar__usuario" aria-label="Ir a mi perfil">
+            <span class="app-topbar__datos">
+              <strong>{{ nombreUsuario() }}</strong>
+              @if (textoRol()) {
+                <span class="app-topbar__rol">{{ textoRol() }}</span>
+              }
+            </span>
+            <span class="app-topbar__avatar" aria-hidden="true">{{ iniciales() }}</span>
           </a>
         </nav>
       </header>

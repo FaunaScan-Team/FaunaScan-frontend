@@ -8,24 +8,24 @@
       <p class="recovery-steps-label">Pasos del proceso</p>
       <ol class="recovery-steps" aria-label="Pasos para recuperar la contraseña">
         <li class="recovery-step">
-          <span class="recovery-step__num" [class.recovery-step__num--active]="!temporal()" [class.recovery-step__num--done]="temporal()">1</span>
+          <span class="recovery-step__num" [class.recovery-step__num--active]="!enviado()" [class.recovery-step__num--done]="enviado()">1</span>
           <div class="recovery-step__text">
             <p class="recovery-step__title">Ingresar correo</p>
             <p class="recovery-step__sub">El correo con el que te registraste</p>
           </div>
         </li>
         <li class="recovery-step">
-          <span class="recovery-step__num" [class.recovery-step__num--active]="temporal()" [class.recovery-step__num--pending]="!temporal()">2</span>
+          <span class="recovery-step__num" [class.recovery-step__num--active]="enviado()" [class.recovery-step__num--pending]="!enviado()">2</span>
           <div class="recovery-step__text">
-            <p class="recovery-step__title">Recibir contraseña temporal</p>
-            <p class="recovery-step__sub">FaunaScan genera una nueva clave</p>
+            <p class="recovery-step__title">El administrador la restablece</p>
+            <p class="recovery-step__sub">Te entrega una contraseña temporal</p>
           </div>
         </li>
         <li class="recovery-step">
           <span class="recovery-step__num recovery-step__num--pending">3</span>
           <div class="recovery-step__text">
             <p class="recovery-step__title">Iniciar sesión</p>
-            <p class="recovery-step__sub">Ingresa con la contraseña temporal</p>
+            <p class="recovery-step__sub">Y cámbiala en Mi perfil</p>
           </div>
         </li>
       </ol>
@@ -34,11 +34,10 @@
 
   <div class="auth-split__right">
     <div class="auth-card">
-      <div class="recovery-icon-box" aria-hidden="true">🔑</div>
       <h2 class="auth-card__title">¿Olvidaste tu contraseña?</h2>
-      <p class="auth-card__subtitle">Recupera el acceso a tu cuenta de FaunaScan</p>
+      <p class="auth-card__subtitle">Por seguridad, la contraseña la restablece el administrador de FaunaScan.</p>
 
-      @if (!temporal()) {
+      @if (!enviado()) {
         <form [formGroup]="recuperarForm" class="auth-card__form mt-5" (ngSubmit)="onSubmit()">
           <mat-form-field appearance="fill">
             <mat-label>Correo registrado</mat-label>
@@ -47,16 +46,16 @@
           </mat-form-field>
 
           <button type="submit" mat-flat-button class="btn-full" [disabled]="cargando()">
-            {{ cargando() ? 'Generando…' : 'Generar contraseña temporal' }}
+            {{ cargando() ? 'Enviando…' : 'Solicitar restablecimiento' }}
           </button>
           <a mat-stroked-button routerLink="/login" class="btn-full">Regresar</a>
         </form>
       } @else {
         <div class="auth-card__alert auth-card__alert--success mt-5" role="status">
-          <p>Tu contraseña temporal es <strong class="temporal">{{ temporal() }}</strong></p>
+          <p>{{ enviado() }}</p>
         </div>
-        <p class="auth-card__subtitle">Úsala para iniciar sesión. Guárdala en un lugar seguro.</p>
-        <a mat-flat-button routerLink="/login" class="btn-full mt-5">Iniciar sesión</a>
+        <p class="auth-card__subtitle">Cuando inicies sesión con la contraseña temporal, cámbiala en Mi perfil.</p>
+        <a mat-flat-button routerLink="/login" class="btn-full mt-5">Volver a iniciar sesión</a>
       }
     </div>
   </div>

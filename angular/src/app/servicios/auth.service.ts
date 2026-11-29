@@ -6,7 +6,7 @@ import {Login} from '../models/login';
 import {AuthResponse} from '../models/auth-response';
 import {UsuarioRegistro} from '../models/usuario-registro';
 import {RecuperarContrasena} from '../models/recuperar-contrasena';
-import {ContrasenaTemporal} from '../models/contrasena-temporal';
+import {Mensaje} from '../models/mensaje';
 
 const CLAVE_TOKEN = 'token';
 const CLAVE_ID_USUARIO = 'idUsuario';
@@ -25,8 +25,9 @@ export class AuthService {
     return this.httpClient.post(this.url + '/auth/registrar', usuario);
   }
 
-  recuperarContrasena(datos: RecuperarContrasena): Observable<ContrasenaTemporal> {
-    return this.httpClient.post<ContrasenaTemporal>(this.url + '/auth/recuperar-password', datos);
+  // HU-03: pide al administrador que restablezca la contraseña (la API no devuelve ninguna clave)
+  recuperarContrasena(datos: RecuperarContrasena): Observable<Mensaje> {
+    return this.httpClient.post<Mensaje>(this.url + '/auth/recuperar-password', datos);
   }
 
   guardarSesion(respuesta: AuthResponse) {
@@ -61,6 +62,9 @@ export class AuthService {
   panelSegunRol(): string {
     if (this.rol() === 'ROLE_VOLUNTARIO') {
       return '/panel/voluntario';
+    }
+    if (this.rol() === 'ROLE_ADMIN') {
+      return '/panel/admin';
     }
     return '/panel/investigador';
   }

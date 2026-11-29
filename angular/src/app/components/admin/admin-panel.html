@@ -1,0 +1,86 @@
+<section class="adm-page" aria-labelledby="adm-panel-titulo">
+  <header class="adm-hero">
+    <div>
+      <div class="adm-hero__fila">
+        <h1 id="adm-panel-titulo">Panel del administrador</h1>
+        <span class="adm-sello adm-sello--azul">Administrador</span>
+      </div>
+      <p class="adm-hero__sub">Hola, {{ nombreAdmin() }}</p>
+      <p class="adm-muted">{{ hoy | date:'dd/MM/yyyy' }} · Gestiona las cuentas, el catálogo y los avisos de la plataforma.</p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="adm-error" role="alert">{{ error() }}</p>
+  }
+
+  <div class="adm-kpis">
+    <article class="adm-kpi adm-kpi--verde">
+      <span class="adm-kpi__titulo">Usuarios registrados</span>
+      <strong>{{ usuarios().length }}</strong>
+    </article>
+    <article class="adm-kpi adm-kpi--azul">
+      <span class="adm-kpi__titulo">Investigadores</span>
+      <strong>{{ investigadores().length }}</strong>
+    </article>
+    <article class="adm-kpi adm-kpi--verde">
+      <span class="adm-kpi__titulo">Voluntarios</span>
+      <strong>{{ voluntarios() }}</strong>
+    </article>
+    <article class="adm-kpi adm-kpi--naranja">
+      <span class="adm-kpi__titulo">Cuentas desactivadas</span>
+      <strong>{{ desactivadas() }}</strong>
+    </article>
+  </div>
+
+  <div class="adm-columnas">
+    <div class="adm-tarjeta">
+      <h2>Accesos rápidos</h2>
+      <nav class="adm-accesos" aria-label="Accesos rápidos del administrador">
+        <a routerLink="/admin/usuarios" class="adm-acceso">Gestionar usuarios</a>
+        <a routerLink="/admin/catalogo" class="adm-acceso">Gestionar catálogo</a>
+        <a routerLink="/mapa" class="adm-acceso">Mapa de avistamientos</a>
+        <a routerLink="/reportes" class="adm-acceso">Reportes</a>
+      </nav>
+
+      <h2 id="adm-aviso-titulo">Enviar aviso del sistema</h2>
+      <form [formGroup]="avisoForm" (ngSubmit)="enviarAviso()" class="adm-form" aria-labelledby="adm-aviso-titulo">
+        <label for="mensaje">Mensaje para todos los usuarios activos</label>
+        <textarea id="mensaje" class="adm-input" rows="3" maxlength="255" formControlName="mensaje"
+          placeholder="Ej: Mantenimiento programado el domingo de 22:00 a 23:00"></textarea>
+        @if (avisoForm.controls['mensaje'].invalid && avisoForm.controls['mensaje'].touched) {
+          <p class="adm-error-campo">Escribe un mensaje de 10 a 255 caracteres.</p>
+        }
+        <button type="submit" class="adm-boton" [disabled]="enviando()">
+          {{ enviando() ? 'Enviando…' : 'Enviar aviso' }}
+        </button>
+      </form>
+    </div>
+
+    <div class="adm-tarjeta">
+      <h2>Solicitudes por atender</h2>
+      @if (solicitudes().length === 0) {
+        <p class="adm-muted">No hay solicitudes pendientes.</p>
+      }
+      <ul class="adm-lista">
+        @for (u of solicitudes(); track u.idUsuario) {
+          <li class="adm-lista__item">
+            <div>
+              <p class="adm-lista__nombre">{{ u.nombre }} {{ u.apellido }}</p>
+              <p class="adm-muted">{{ u.correo }}</p>
+              <div class="adm-solicitudes">
+                @if (pideSerInvestigador(u)) {
+                  <span class="adm-sello adm-sello--naranja">Pide ser investigador</span>
+                }
+                @if (u.solicitudRestablecimiento) {
+                  <span class="adm-sello adm-sello--naranja">Pide nueva contraseña</span>
+                }
+              </div>
+            </div>
+            <a routerLink="/admin/usuarios" [queryParams]="{ buscar: u.correo }" class="adm-boton adm-boton--borde">Atender</a>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="assets/styles/index.css?v=4">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FaunaScan</title>
+</head>
+<body>
+
+  <!-- ============ NAVBAR ============ -->
+  <header>
+    <nav class="navbar">
+      <div class="navbar__inner">
+
+        <a href="index-en.html" class="navbar__logo" aria-label="FaunaScan — Home">
+          <img src="assets/images/LogoFaunaScan.png" alt="FaunaScan" class="navbar__logo-img">
+          <span class="navbar__logo-text">FaunaScan</span>
+        </a>
+
+        <ul class="navbar__nav">
+          <li><a href="index-en.html" class="navbar__link active">Home</a></li>
+          <li><a href="#monitoreo" class="navbar__link">Monitoring</a></li>
+          <li><a href="#impacto" class="navbar__link">Impact</a></li>
+          <li><a href="#app" class="navbar__link">App</a></li>
+          <li><a href="#ayuda" class="navbar__link">Help</a></li>
+        </ul>
+
+        <div class="navbar__actions">
+          <div class="navbar__idioma" aria-label="Language"><a href="index.html" lang="es-419" hreflang="es-419">ES</a> | <a href="index-en.html" lang="en-US" aria-current="true">EN</a></div>
+          <a href="https://faunascan.cloud-ip.cc/login" class="navbar__btn-login">Log in</a>
+          <a href="https://faunascan.cloud-ip.cc/registro" class="navbar__btn-register">Sign up</a>
+        </div>
+
+        <button class="navbar__toggle" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+
+      </div>
+    </nav>
+
+    <nav class="navbar__mobile" id="mobileMenu">
+      <a href="index-en.html" class="navbar__mobile-link active">Home</a>
+      <a href="#monitoreo" class="navbar__mobile-link">Monitoring</a>
+      <a href="#impacto" class="navbar__mobile-link">Impact</a>
+      <a href="#app" class="navbar__mobile-link">App</a>
+      <a href="#ayuda" class="navbar__mobile-link">Help</a>
+      <div class="navbar__mobile-divider"></div>
+      <div class="navbar__mobile-actions">
+        <div class="navbar__idioma" aria-label="Language"><a href="index.html" lang="es-419" hreflang="es-419">ES</a> | <a href="index-en.html" lang="en-US" aria-current="true">EN</a></div>
+        <a href="https://faunascan.cloud-ip.cc/login" class="btn btn-outline btn-full">Log in</a>
+        <a href="https://faunascan.cloud-ip.cc/registro" class="btn btn-primary btn-full">Sign up</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="hero__inner">
+        <div class="hero__content">
+          <span class="hero__tag">
+            Conservation technology
+          </span>
+          <h1 class="hero__headline">
+            Real-Time Ecological Monitoring: FaunaScan Peru
+          </h1>
+          <p class="hero__description">
+            Leave disorganized manual records behind. Monitor wildlife even in the most remote areas without internet.
+          </p>
+          <div class="hero__cta">
+            <a href="https://faunascan.cloud-ip.cc/registro" class="btn btn-primary btn-lg">Sign up</a>
+            <a href="https://faunascan.cloud-ip.cc/login" class="btn btn-outline btn-lg">Log in</a>
+          </div>
+        </div>
+
+        <div class="hero__image-wrap">
+          <div class="hero__image-placeholder hero__image-placeholder--filled">
+            <img src="assets/images/Guacamayos.png" alt="Wildlife monitored by FaunaScan" class="hero__image">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FEATURES ============ -->
+    <section class="features section" id="monitoreo">
+      <div class="container">
+        <header class="features__header">
+          <h2 class="features__title">Technology designed for the rainforest</h2>
+          <p class="features__subtitle">We combine digital innovation and fieldwork to protect wildlife.</p>
+        </header>
+
+        <div class="features__grid">
+
+          <!-- Modo Offline -->
+          <article class="feature-card feature-card--large">
+            <div>
+              <div class="feature-card__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.56 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+              </div>
+              <h3 class="feature-card__title feature-card__title--spaced">Offline Mode</h3>
+              <p class="feature-card__desc">Record data offline and sync automatically when the connection returns. Ideal for continuous work in the Amazon.</p>
+            </div>
+            <img src="assets/images/GallitoDeLasRocasInicio.png" alt="Wildlife monitoring in offline mode" class="feature-card__img-large">
+          </article>
+
+          <!-- Identifica con IA -->
+          <article class="feature-card feature-card--with-image">
+            <div class="feature-card__body">
+              <div class="feature-card__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><circle cx="11" cy="11" r="3"/></svg>
+              </div>
+              <h3 class="feature-card__title feature-card__title--spaced">Identify with AI</h3>
+              <p class="feature-card__desc">Real-time species identification with computer vision, directly from the web platform.</p>
+            </div>
+            <img src="assets/images/Vicuna.png" alt="Wildlife identified by AI" class="feature-card__img feature-card__img-placeholder">
+          </article>
+
+          <!-- Alertas -->
+          <article class="feature-card">
+            <div class="feature-card__icon feature-card__icon--orange">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <h3 class="feature-card__title">Real-Time Alerts</h3>
+            <p class="feature-card__desc">Quick notifications about detected threats or scientific findings.</p>
+          </article>
+
+          <!-- Mapas Dinámicos -->
+          <article class="feature-card">
+            <div class="feature-card__icon feature-card__icon--blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+            </div>
+            <h3 class="feature-card__title">Dynamic Maps</h3>
+            <p class="feature-card__desc">Dynamic maps that show the sightings recorded near your area.</p>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ BENEFITS ============ -->
+    <section class="benefits" id="impacto">
+      <div class="container">
+        <h2 class="sr-only" id="benefits-title">FaunaScan benefits</h2>
+        <div class="benefits__grid">
+
+          <article class="benefit-item">
+            <div class="benefit-item__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <h3 class="benefit-item__title">Fast recording</h3>
+            <p class="benefit-item__desc">Optimized to record data in seconds, reducing the workload.</p>
+          </article>
+
+          <article class="benefit-item">
+            <div class="benefit-item__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <h3 class="benefit-item__title">Accurate data</h3>
+            <p class="benefit-item__desc">Built-in validation and high-precision geolocation in every record.</p>
+          </article>
+
+          <article class="benefit-item">
+            <div class="benefit-item__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </div>
+            <h3 class="benefit-item__title">Designed for rural areas</h3>
+            <p class="benefit-item__desc">High-contrast interface for direct sunlight and large buttons.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CTA / EMPEZAR ============ -->
+    <section class="cta-section" id="app">
+      <div class="cta-section__inner">
+        <div class="cta-section__content">
+          <h2 class="cta-section__title">All the scientific power, straight from your browser</h2>
+          <p class="cta-section__desc">FaunaScan Peru is a 100% web platform, with nothing to install or download. Use it from any computer, tablet or phone with internet access and start recording sightings today.</p>
+          <div class="cta-section__buttons">
+            <a href="https://faunascan.cloud-ip.cc/registro" class="btn btn-lg" style="background:#FFFFFF;color:var(--color-primary);">Create a free account</a>
+            <a href="https://faunascan.cloud-ip.cc/login" class="btn btn-outline btn-lg" style="border-color:#FFFFFF;color:#FFFFFF;">I already have an account</a>
+          </div>
+        </div>
+
+        <div class="cta-section__phone">
+          <img src="assets/images/JaguarVerMas.png" alt="Wildlife recorded in FaunaScan" class="cta-section__phone-image">
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer" id="ayuda" aria-label="Footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <a href="index-en.html" class="footer__logo" aria-label="FaunaScan">
+            <img src="assets/images/LogoFaunaScan.png" alt="FaunaScan logo" class="footer__logo-img">
+            <span class="footer__logo-text">FaunaScan</span>
+          </a>
+          <p class="footer__brand-desc">Real-time ecological conservation platform for wildlife monitoring in Peru.</p>
+        </div>
+
+        <nav aria-label="Product">
+          <h3 class="footer__col-title">Product</h3>
+          <ul class="footer__links" role="list">
+            <li><a class="footer__link" href="#monitoreo">Features</a></li>
+            <li><a class="footer__link" href="#impacto">How it works</a></li>
+            <li><a class="footer__link" href="https://faunascan.cloud-ip.cc/login">Open the application</a></li>
+          </ul>
+        </nav>
+
+        <nav aria-label="Users">
+          <h3 class="footer__col-title">Users</h3>
+          <ul class="footer__links" role="list">
+            <li><a class="footer__link" href="https://faunascan.cloud-ip.cc/registro">Researchers</a></li>
+            <li><a class="footer__link" href="https://faunascan.cloud-ip.cc/registro">Volunteers</a></li>
+            <li><a class="footer__link" href="https://faunascan.cloud-ip.cc/swagger-ui.html">API documentation</a></li>
+          </ul>
+        </nav>
+
+        <nav aria-label="Legal">
+          <h3 class="footer__col-title">Legal</h3>
+          <ul class="footer__links" role="list">
+            <li><a class="footer__link" href="https://faunascan.cloud-ip.cc/terminos#privacidad">Privacy policy</a></li>
+            <li><a class="footer__link" href="https://faunascan.cloud-ip.cc/terminos">Terms and conditions</a></li>
+            <li><span>Contact</span></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="footer__bottom">
+        <p class="footer__copy">© 2026 FaunaScan Peru. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  
+  <script src="assets/scripts/index.js?v=3" defer></script>
+</body>
+</html>
