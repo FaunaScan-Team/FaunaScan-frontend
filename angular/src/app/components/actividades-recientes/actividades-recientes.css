@@ -37,3 +37,31 @@ h3 { font-size: 16px; }
 .actividades-icono { width: 38px; height: 38px; font-size: 20px; }
 .actividades-tarjeta { padding: 15px; }
 }
+
+/* Feed de la comunidad (HU-21) */
+.actividades-boton--principal { background: #002D1C; color: #fff; }
+.feed-filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.chip { padding: 7px 14px; border: 1px solid #dde8e1; border-radius: 99px; background: #fff; color: #12492f; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.chip--activo { background: #002D1C; border-color: #002D1C; color: #fff; }
+.feed { display: grid; gap: 18px; max-width: 720px; }
+.publicacion { display: grid; gap: 12px; padding: 20px; background: #fff; border: 1px solid #dde8e1; border-radius: 18px; }
+.publicacion__autor { display: flex; align-items: center; gap: 12px; }
+.avatar { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #002D1C; color: #fff; font-weight: 700; }
+.publicacion__nombre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.publicacion__autor small { color: #53685e; }
+.rol { padding: 2px 8px; border-radius: 99px; background: #d4edda; color: #1a5c35; font-size: 11px; font-weight: 700; }
+.publicacion__texto { margin: 0; line-height: 1.6; }
+.lugar { color: #05366A; font-weight: 600; }
+.publicacion__foto { position: relative; }
+.publicacion__foto img { display: block; width: 100%; height: 340px; object-fit: cover; border-radius: 14px; }
+.publicacion__sin-foto { display: grid; place-items: center; height: 160px; border-radius: 14px; background: #f0f5f1; color: #53685e; }
+.estado { position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: 99px; color: #fff; font-size: 12px; font-weight: 700; }
+.estado--rojo { background: #c62828; }
+.estado--naranja { background: #ef8f00; }
+.estado--amarillo { background: #b38600; }
+.estado--verde { background: #2e7d32; }
+.estado--gris { background: #6b7c72; }
+.publicacion__pie { display: flex; justify-content: flex-end; }
+@media (max-width: 600px) {
+  .publicacion__foto img { height: 220px; }
+}
