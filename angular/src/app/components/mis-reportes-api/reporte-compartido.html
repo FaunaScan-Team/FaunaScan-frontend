@@ -1,11 +1,15 @@
 <section class="mrs-pagina" aria-labelledby="compartido-titulo">
   <header class="mrs-cabecera">
     <div>
-      <p class="mrs-etiqueta">FAUNASCAN PERÚ · ENLACE COMPARTIDO</p>
-      <h1 id="compartido-titulo">Reporte compartido</h1>
-      <p>Información recuperada desde la API de FaunaScan.</p>
+      <p class="mrs-etiqueta">FAUNASCAN PERÚ · {{ guardado() ? 'MIS REPORTES' : 'ENLACE COMPARTIDO' }}</p>
+      <h1 id="compartido-titulo">{{ guardado() ? 'Reporte guardado' : 'Reporte compartido' }}</h1>
+      <p>Especies registradas en el área y el período del reporte.</p>
     </div>
-    <a class="mrs-enlace" routerLink="/">Ir al inicio</a>
+    @if (guardado()) {
+      <a class="mrs-enlace" routerLink="/mis-reportes">Volver a mis reportes</a>
+    } @else {
+      <a class="mrs-enlace" routerLink="/">Ir al inicio</a>
+    }
   </header>
 
   @if (cargando()) {
@@ -48,5 +52,4 @@
       </div>
     }
   }
-  <p class="mrs-ayuda">En esta versión se requiere una sesión iniciada para abrir enlaces compartidos.</p>
 </section>

@@ -1,9 +1,11 @@
 <main class="fs-reportes" aria-labelledby="reporte-titulo">
+  <app-reportes-pestanas />
   <div class="fs-reportes__encabezado">
     <div>
       <p class="fs-reportes__ceja">FaunaScan Perú · Reportes</p>
       <h1 id="reporte-titulo">Reporte de biodiversidad</h1>
       <p>Consulta especies registradas en un área y un período mediante datos reales de la API.</p>
+      <p class="fs-reportes__nota">Solo se incluyen avistamientos validados por un investigador.</p>
     </div>
     <a class="fs-reportes__link" routerLink="/tendencias">Ver tendencias</a>
   </div>
@@ -21,13 +23,13 @@
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>Desde</mat-label>
-        <input matInput [matDatepicker]="calDesde" [value]="inicio()" (dateChange)="inicio.set($event.value)" />
+        <input matInput [matDatepicker]="calDesde" [max]="fin() || hoy" [value]="inicio()" (dateChange)="inicio.set($event.value)" />
         <mat-datepicker-toggle matIconSuffix [for]="calDesde" />
         <mat-datepicker #calDesde />
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>Hasta</mat-label>
-        <input matInput [matDatepicker]="calHasta" [value]="fin()" (dateChange)="fin.set($event.value)" />
+        <input matInput [matDatepicker]="calHasta" [min]="inicio()" [max]="hoy" [value]="fin()" (dateChange)="fin.set($event.value)" />
         <mat-datepicker-toggle matIconSuffix [for]="calHasta" />
         <mat-datepicker #calHasta />
       </mat-form-field>
@@ -52,7 +54,7 @@
     <p>Se muestran hasta 12 especies con mayor número de avistamientos.</p>
     <div class="fs-reportes__grafico"><canvas #lienzoEspecies role="img" aria-label="Gráfico de barras con avistamientos validados por especie"></canvas></div>
     @if (!reporte() && !cargando()) { <p class="fs-reportes__estado">Aplica los filtros y pulsa «Generar reporte».</p> }
-    @if (reporte()?.items?.length === 0) { <p class="fs-reportes__estado">No hay avistamientos validados con esos filtros.</p> }
+    @if (sinResultados()) { <p class="fs-reportes__estado">No hay avistamientos validados con esos filtros.</p> }
   </section>
   <p class="fs-reportes__nota">El acceso a reportes requiere rol investigador o administrador.</p>
 </main>

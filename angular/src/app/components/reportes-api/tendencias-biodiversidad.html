@@ -1,12 +1,14 @@
 <main class="fs-reportes" aria-labelledby="tendencias-titulo">
+  <app-reportes-pestanas />
   <div class="fs-reportes__encabezado">
     <div>
       <p class="fs-reportes__ceja">FaunaScan Perú · Análisis</p>
       <h1 id="tendencias-titulo">Tendencias de biodiversidad</h1>
-      <p>Conoce la evolución mensual y las zonas de mayor actividad registradas en la plataforma.</p>
+      <p>Revisa cómo cambian los avistamientos validados mes a mes, qué especies aumentan o disminuyen y dónde hay más actividad.</p>
     </div>
     <a class="fs-reportes__link" routerLink="/reportes">Generar reporte</a>
   </div>
+
   <section class="fs-reportes__panel" aria-label="Filtrar tendencias">
     <div class="fs-reportes__filtros fs-reportes__filtros--cortos">
       <mat-form-field appearance="outline">
@@ -22,19 +24,52 @@
     </div>
     @if (error()) { <p class="fs-reportes__error" role="alert">{{ error() }}</p> }
   </section>
+
+  @if (hayMeses()) {
+    <div class="fs-reportes__estadisticas fs-reportes__estadisticas--cuatro">
+      <div><strong>{{ resumen().totalAvistamientos }}</strong><span>Avistamientos validados</span></div>
+      <div><strong>{{ resumen().totalEspecies }}</strong><span>{{ resumen().totalEspecies === 1 ? 'Especie' : 'Especies' }}</span></div>
+      <div><strong>{{ resumen().totalMesPico }}</strong><span>Mes con más registros: {{ resumen().mesPico }}</span></div>
+      <div><strong>{{ resumen().totalMesActual }}</strong><span>En {{ resumen().mesActual }} · {{ variacion() }}</span></div>
+    </div>
+  }
+
   <div class="fs-reportes__cuadricula">
     <section class="fs-reportes__panel" aria-labelledby="mensual-titulo">
       <h2 id="mensual-titulo">Avistamientos por mes</h2>
-      <p>La selección de especie actualiza este gráfico sin simular datos.</p>
+      <p>{{ especie() === '' ? 'Todas las especies.' : especie() + '.' }} El último mes puede estar en curso.</p>
       <div class="fs-reportes__grafico"><canvas #lienzoMeses role="img" aria-label="Gráfico de línea de avistamientos mensuales"></canvas></div>
-      @if (!tendencias()?.porEspecie?.length) { <p class="fs-reportes__estado">No hay tendencias mensuales disponibles.</p> }
+      @if (!hayMeses()) { <p class="fs-reportes__estado">No hay avistamientos validados para mostrar.</p> }
     </section>
     <section class="fs-reportes__panel" aria-labelledby="zona-titulo">
       <h2 id="zona-titulo">Zonas con más actividad</h2>
-      <p>Ranking global de zonas, hasta diez ubicaciones con avistamientos validados.</p>
+      <p>Las 10 zonas con más avistamientos validados, de todas las especies.</p>
       <div class="fs-reportes__grafico"><canvas #lienzoZonas role="img" aria-label="Gráfico de barras de las zonas con más avistamientos"></canvas></div>
-      @if (!tendencias()?.zonasMasActivas?.length) { <p class="fs-reportes__estado">No hay zonas disponibles.</p> }
+      @if (!hayZonas()) { <p class="fs-reportes__estado">No hay zonas para mostrar.</p> }
     </section>
   </div>
-  <p class="fs-reportes__nota">El endpoint actual de tendencias devuelve datos agregados globalmente. El filtro de especie afecta al gráfico mensual, pero no al ranking global de zonas.</p>
+
+  @if (cambios().length > 0) {
+    <section class="fs-reportes__panel" aria-labelledby="cambios-titulo">
+      <h2 id="cambios-titulo">Especies que más cambiaron</h2>
+      <p>Avistamientos validados de {{ mesCambioAnterior() }} comparados con {{ mesCambioActual() }}, de todas las especies.</p>
+      <div class="fs-tabla-scroll">
+        <table class="fs-tabla">
+          <thead>
+            <tr><th>Especie</th><th>{{ mesCambioAnterior() }}</th><th>{{ mesCambioActual() }}</th><th>Tendencia</th></tr>
+          </thead>
+          <tbody>
+            @for (cambio of cambios(); track cambio.nombreComun) {
+              <tr>
+                <td>{{ cambio.nombreComun }}</td>
+                <td>{{ cambio.anterior }}</td>
+                <td>{{ cambio.actual }}</td>
+                <td><span [class]="claseTendencia(cambio)">{{ tendencia(cambio) }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
 </main>
