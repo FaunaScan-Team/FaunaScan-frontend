@@ -5,6 +5,7 @@ import {environment} from '../../environments/environment';
 import {AvistamientoDTO} from '../models/avistamiento-dto';
 import {AvistamientoFavorito} from '../models/avistamiento-favorito';
 import {AvistamientoCompartido} from '../models/avistamiento-compartido';
+import {Investigador} from '../models/investigador';
 import {Ubicacion} from '../models/ubicacion';
 import {ImagenAvistamiento} from '../models/imagen-avistamiento';
 
@@ -57,6 +58,11 @@ export class HistorialService {
   // HU-56: compartir con otro investigador
   compartir(idAvistamiento: number, compartido: AvistamientoCompartido) {
     return this.httpClient.post(this.url + '/avistamientos/' + idAvistamiento + '/compartir', compartido);
+  }
+
+  // HU-56: investigadores a los que se puede compartir (id y nombre)
+  investigadores(): Observable<Investigador[]> {
+    return this.httpClient.get<Investigador[]>(this.url + '/usuarios/investigadores');
   }
 
   compartidosRecibidos(idUsuario: number): Observable<AvistamientoCompartido[]> {

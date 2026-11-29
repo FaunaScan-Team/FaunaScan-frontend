@@ -1,10 +1,12 @@
-import {Component, computed, inject, signal} from '@angular/core';
+import {Component, inject, signal} from '@angular/core';
 import {DomSanitizer, SafeResourceUrl} from '@angular/platform-browser';
 import {DatePipe} from '@angular/common';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {MatFormField, MatInput, MatLabel, MatError} from '@angular/material/input';
 import {MatButton} from '@angular/material/button';
+import {MatSelect, MatOption} from '@angular/material/select';
+import {Investigador} from '../../models/investigador';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {AvistamientoDTO} from '../../models/avistamiento-dto';
 import {AvistamientoCompartido} from '../../models/avistamiento-compartido';
@@ -15,7 +17,7 @@ import {AuthService} from '../../servicios/auth.service';
 
 @Component({
   selector: 'app-detalle-avistamiento',
-  imports: [DatePipe, ReactiveFormsModule, RouterLink, MatFormField, MatLabel, MatInput, MatError, MatButton],
+  imports: [DatePipe, ReactiveFormsModule, RouterLink, MatFormField, MatLabel, MatInput, MatError, MatButton, MatSelect, MatOption],
   templateUrl: './detalle-avistamiento.html',
   styleUrl: './detalle-avistamiento.css',
 })
@@ -27,6 +29,7 @@ export class DetalleAvistamiento {
   confirmandoEliminar = signal<boolean>(false);
   esFavorito = signal<boolean>(false);
   mostrandoCompartir = signal<boolean>(false);
+  investigadores = signal<Investigador[]>([]);
   fotoElegida = signal<number>(0);
   id: number = 0;
   compartirForm: FormGroup;
@@ -39,15 +42,17 @@ export class DetalleAvistamiento {
   sanitizer: DomSanitizer = inject(DomSanitizer);
 
   // Mapa de OpenStreetMap centrado en el punto del avistamiento
-  mapaEmbebido = computed<SafeResourceUrl | null>(() => {
-    const ubicacion = this.ubicacion();
-    if (!ubicacion) return null;
+  // Se calcula una sola vez, cuando llega la ubicación (si se recalculara en cada dibujo, el iframe se recargaría)
+  mapaEmbebido = signal<SafeResourceUrl | null>(null);
+
+  private armarMapa(ubicacion: Ubicacion): SafeResourceUrl {
     const lat = ubicacion.latitud;
     const lon = ubicacion.longitud;
     const url = 'https://www.openstreetmap.org/export/embed.html?bbox=' + (lon - 0.05) + ',' + (lat - 0.03) + ',' + (lon + 0.05) + ',' + (lat + 0.03)
       + '&layer=mapnik&marker=' + lat + ',' + lon;
+    // Angular bloquea las URL externas en un iframe; se marca como confiable porque la armamos nosotros
     return this.sanitizer.bypassSecurityTrustResourceUrl(url);
-  });
+  }
 
   constructor() {
     this.compartirForm = this.fb.group({
@@ -61,6 +66,17 @@ export class DetalleAvistamiento {
       this.id = +params['id'];
       console.log('ID recibido:', this.id);
       this.cargarAvistamiento();
+    });
+    if (this.esInvestigador()) {
+      this.cargarInvestigadores();
+    }
+  }
+
+  // HU-56: lista de colegas para elegir por nombre a quién compartir
+  private cargarInvestigadores() {
+    this.historialService.investigadores().subscribe({
+      next: data => this.investigadores.set(data),
+      error: err => console.log('Error al cargar investigadores:', err.status)
     });
   }
 
@@ -84,7 +100,10 @@ export class DetalleAvistamiento {
 
   private cargarUbicacion(idUbicacion: number) {
     this.historialService.ubicacion(idUbicacion).subscribe({
-      next: data => this.ubicacion.set(data),
+      next: data => {
+        this.ubicacion.set(data);
+        this.mapaEmbebido.set(this.armarMapa(data));
+      },
       error: () => this.ubicacion.set(null)
     });
   }
@@ -99,7 +118,8 @@ export class DetalleAvistamiento {
   foto(): string {
     const imagenes = this.imagenes();
     if (imagenes.length === 0) return 'assets/images/LogoFaunaScan.png';
-    return (imagenes[this.fotoElegida()] ?? imagenes[0]).rutaImagen;
+    const elegida = imagenes[this.fotoElegida()];
+    return elegida ? elegida.rutaImagen : imagenes[0].rutaImagen;
   }
 
   private cargarFavorito() {
@@ -151,7 +171,8 @@ export class DetalleAvistamiento {
 
   // HU-48: solo se edita mientras está pendiente de validación
   puedeEditar(): boolean {
-    return this.esDueno() && this.avistamiento()?.estadoValidacion === 'pendiente';
+    const avistamiento = this.avistamiento();
+    return this.esDueno() && avistamiento !== null && avistamiento.estadoValidacion === 'pendiente';
   }
 
   editar() {
@@ -173,7 +194,7 @@ export class DetalleAvistamiento {
     });
   }
 
-  // HU-56: compartir con un investigador por su id
+  // HU-56: compartir con un investigador elegido de la lista
   compartir() {
     if (this.compartirForm.invalid) {
       this.compartirForm.markAllAsTouched();
@@ -186,11 +207,13 @@ export class DetalleAvistamiento {
       next: data => {
         console.log('Avistamiento compartido:', data);
         this.compartirForm.reset({idInvestigadorDestino: null, mensaje: ''});
-        this.snackBar.open('Avistamiento compartido', 'Cerrar', {duration: 3000});
+        this.snackBar.open('Avistamiento compartido. Tu colega lo verá en su historial.', 'Cerrar', {duration: 3000});
+        this.mostrandoCompartir.set(false);
       },
       error: err => {
         console.log('Error al compartir:', err.status);
-        this.snackBar.open('No se pudo compartir. Revisa el id del investigador.', 'Cerrar', {duration: 4000});
+        const mensaje = err.error && err.error.message ? err.error.message : 'No se pudo compartir el avistamiento.';
+        this.snackBar.open(mensaje, 'Cerrar', {duration: 4000});
       }
     });
   }
