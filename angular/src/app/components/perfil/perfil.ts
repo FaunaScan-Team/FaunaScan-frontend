@@ -3,18 +3,20 @@ import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/
 import {Router, RouterLink} from '@angular/router';
 import {DatePipe} from '@angular/common';
 import {MatCard, MatCardContent, MatCardTitle} from '@angular/material/card';
-import {MatFormField, MatInput, MatLabel, MatError} from '@angular/material/input';
+import {MatFormField, MatInput, MatLabel, MatError, MatHint} from '@angular/material/input';
 import {MatButton} from '@angular/material/button';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {AuthService} from '../../servicios/auth.service';
 import {PerfilService} from '../../servicios/perfil.service';
 import {PerfilUsuario} from '../../models/perfil-usuario';
 import {ProgresoUsuario} from '../../models/progreso-usuario';
+import {CambiarContrasena} from '../../models/cambiar-contrasena';
+import {Logro, calcularLogros} from '../compartido/logros';
 
 @Component({
   selector: 'app-perfil',
   imports: [ReactiveFormsModule, RouterLink, DatePipe, MatCard, MatCardTitle, MatCardContent,
-    MatFormField, MatLabel, MatInput, MatError, MatButton],
+    MatFormField, MatLabel, MatInput, MatError, MatHint, MatButton],
   templateUrl: './perfil.html',
   styleUrl: './perfil.css',
 })
@@ -27,9 +29,19 @@ export class Perfil {
   snackBar: MatSnackBar = inject(MatSnackBar);
   // Lo que llega de la API va en signal para que la vista se actualice
   perfil = signal<PerfilUsuario | null>(null);
+
+  // Rol del perfil cargado (o null mientras llega del backend)
+  rolActual(): string | null {
+    const perfil = this.perfil();
+    return perfil ? perfil.nombreRol : null;
+  }
   progreso = signal<ProgresoUsuario | null>(null);
   editando = signal(false);
   guardando = signal(false);
+  validados = signal(0);
+  contrasenaForm: FormGroup;
+  cambiandoContrasena = signal(false);
+  mostrarContrasena = signal(false);
 
   constructor() {
     this.perfilForm = this.fb.group({
@@ -38,11 +50,23 @@ export class Perfil {
       ubicacion: [''],
       biografia: [''],
     });
+    this.contrasenaForm = this.fb.group({
+      contrasenaActual: ['', Validators.required],
+      contrasenaNueva: ['', [Validators.required, Validators.minLength(8)]],
+      confirmar: ['', Validators.required],
+    });
   }
 
   ngOnInit() {
     this.cargarPerfil();
     this.cargarProgreso();
+    this.cargarValidados();
+  }
+
+  private cargarValidados() {
+    this.perfilService.contribucion(this.authService.idUsuario()).subscribe({
+      next: data => this.validados.set(data.avistamientosValidados)
+    });
   }
 
   private cargarPerfil() {
@@ -97,17 +121,46 @@ export class Perfil {
     });
   }
 
+  // HU-03: cambiar la contraseña con PUT /usuarios/perfil/contrasena
+  cambiarContrasena() {
+    if (this.contrasenaForm.invalid) {
+      this.contrasenaForm.markAllAsTouched();
+      return;
+    }
+    if (this.contrasenaForm.value.contrasenaNueva !== this.contrasenaForm.value.confirmar) {
+      this.snackBar.open('La contraseña nueva y su confirmación no coinciden.', 'Cerrar', {duration: 4000});
+      return;
+    }
+    const datos = new CambiarContrasena();
+    datos.contrasenaActual = this.contrasenaForm.value.contrasenaActual;
+    datos.contrasenaNueva = this.contrasenaForm.value.contrasenaNueva;
+    this.cambiandoContrasena.set(true);
+    this.perfilService.cambiarContrasena(datos).subscribe({
+      next: data => {
+        this.cambiandoContrasena.set(false);
+        this.contrasenaForm.reset({contrasenaActual: '', contrasenaNueva: '', confirmar: ''});
+        this.mostrarContrasena.set(false);
+        this.snackBar.open(data.mensaje, 'Cerrar', {duration: 3000});
+      },
+      error: err => {
+        this.cambiandoContrasena.set(false);
+        this.snackBar.open(err.status === 400 ? 'La contraseña actual no es correcta.' : 'No se pudo cambiar la contraseña.',
+          'Cerrar', {duration: 4000});
+      }
+    });
+  }
+
   cerrarSesion() {
     this.authService.logout();
     this.router.navigate(['/login']);
   }
 
   esInvestigador(): boolean {
-    return this.perfil()?.nombreRol === 'ROLE_INVESTIGADOR';
+    return this.rolActual() === 'ROLE_INVESTIGADOR';
   }
 
   nombreRol(): string {
-    const rol = this.perfil()?.nombreRol;
+    const rol = this.rolActual();
     if (rol === 'ROLE_INVESTIGADOR') {
       return 'Investigador';
     }
@@ -125,23 +178,20 @@ export class Perfil {
     return (usuario.nombre.charAt(0) + usuario.apellido.charAt(0)).toUpperCase();
   }
 
-  // Insignias según el progreso que devuelve el backend
-  logros(): string[] {
-    const lista = [this.nombreRol()];
+  esAdmin(): boolean {
+    return this.rolActual() === 'ROLE_ADMIN';
+  }
+
+  esVoluntario(): boolean {
+    return this.rolActual() === 'ROLE_VOLUNTARIO';
+  }
+
+  // Las mismas insignias del panel del voluntario, calculadas con los totales del backend
+  logros(): Logro[] {
     const datos = this.progreso();
     if (!datos) {
-      return lista;
+      return [];
     }
-    for (const meta of [5, 10, 25, 50]) {
-      if (datos.totalAvistamientos >= meta) {
-        lista.push(meta + '+ avistamientos');
-      }
-    }
-    for (const meta of [3, 5, 10]) {
-      if (datos.zonasVisitadas >= meta) {
-        lista.push(meta + '+ zonas');
-      }
-    }
-    return lista;
+    return calcularLogros(datos, this.validados());
   }
 }
