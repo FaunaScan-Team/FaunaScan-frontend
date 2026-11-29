@@ -19,7 +19,8 @@ export class Recuperar {
   authService: AuthService = inject(AuthService);
   snackBar: MatSnackBar = inject(MatSnackBar);
   cargando = signal(false);
-  temporal = signal('');
+  // Mensaje de la API cuando la solicitud se envió
+  enviado = signal('');
 
   constructor() {
     this.recuperarForm = this.fb.group({
@@ -37,18 +38,14 @@ export class Recuperar {
     this.cargando.set(true);
     this.authService.recuperarContrasena(datos).subscribe({
       next: data => {
-        console.log('Contraseña temporal generada');
+        console.log('Solicitud de restablecimiento enviada');
         this.cargando.set(false);
-        this.temporal.set(data.contrasenaTemporal);
+        this.enviado.set(data.mensaje);
       },
       error: err => {
         console.log('Error al recuperar la contraseña:', err.status);
         this.cargando.set(false);
-        let mensaje = 'No se pudo recuperar la contraseña. Intenta de nuevo.';
-        if (err.status === 404) {
-          mensaje = 'No existe una cuenta con ese correo.';
-        }
-        this.snackBar.open(mensaje, 'Cerrar', {duration: 4000});
+        this.snackBar.open('No se pudo enviar la solicitud. Intenta de nuevo.', 'Cerrar', {duration: 4000});
       }
     });
   }
