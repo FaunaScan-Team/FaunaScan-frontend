@@ -1,5 +1,5 @@
 import {inject, Service} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
+import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {Observable, map} from 'rxjs';
 import {environment} from '../../environments/environment';
 
@@ -25,5 +25,22 @@ export class CloudinaryService {
     return this.httpClient.post<RespuestaCloudinary>(this.url, datos).pipe(
       map((respuesta) => respuesta.secure_url),
     );
+  }
+
+  // Mensaje claro según la respuesta de Cloudinary
+  mensajeError(error: HttpErrorResponse): string {
+    if (error.status === 0) {
+      return 'No hay conexión con el servicio de fotos. Revisa tu internet e inténtalo de nuevo.';
+    }
+    // 400: Cloudinary rechazó la subida (por ejemplo, no existe el upload preset "faunascan")
+    if (error.status === 400) {
+      return 'Cloudinary rechazó la foto: revisa que exista el upload preset de la app. Avisa al administrador.';
+    }
+    return 'No se pudo subir la foto. Inténtalo de nuevo.';
+  }
+
+  // Indica si el error vino de Cloudinary (y no de nuestra API)
+  esErrorDeCloudinary(error: HttpErrorResponse): boolean {
+    return error.url != null && error.url.startsWith('https://api.cloudinary.com/');
   }
 }

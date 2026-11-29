@@ -64,7 +64,8 @@ export class ColaOfflineService {
 
   private leer(): RegistroOffline[] {
     try {
-      return JSON.parse(localStorage.getItem(CLAVE_COLA) ?? '[]');
+      const guardado = localStorage.getItem(CLAVE_COLA);
+      return JSON.parse(guardado ? guardado : '[]');
     } catch {
       return [];
     }
