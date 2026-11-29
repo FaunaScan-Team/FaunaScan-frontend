@@ -67,6 +67,8 @@ export class Observaciones implements OnInit, OnDestroy {
   protected readonly escuchando = signal(false);
   protected readonly mensajeDictado = signal('');
   private temporizador?: ReturnType<typeof setTimeout>;
+  // Notas que había antes de empezar a dictar; lo dictado se pone a continuación
+  private notasAntesDeDictar = '';
 
   ngOnInit(): void {
     // El navegador trae el reconocimiento de voz como SpeechRecognition (o webkitSpeechRecognition en Chrome)
@@ -77,8 +79,9 @@ export class Observaciones implements OnInit, OnDestroy {
       this.reconocimiento.lang = 'es-PE';
       this.reconocimiento.interimResults = false;
       this.reconocimiento.continuous = false;
-      // Cuando termina de escuchar, el texto reconocido se agrega al campo de notas
-      this.reconocimiento.onresult = (evento: any) => this.agregarDictado(evento.results[0][0].transcript);
+      // Chrome puede enviar varias veces la misma frase mientras la completa ("y", "y en", "y en general"...).
+      // Por eso se reemplaza lo dictado en esta sesión en lugar de sumarlo cada vez.
+      this.reconocimiento.onresult = (evento: any) => this.mostrarDictado(evento.results);
       this.reconocimiento.onend = () => this.escuchando.set(false);
       this.reconocimiento.onerror = (evento: any) => {
         this.escuchando.set(false);
@@ -165,14 +168,20 @@ export class Observaciones implements OnInit, OnDestroy {
       return;
     }
     this.mensajeDictado.set('');
+    const notasActuales = this.formulario.controls.notas.value;
+    this.notasAntesDeDictar = notasActuales ? notasActuales.trimEnd() : '';
     this.escuchando.set(true);
     this.reconocimiento.start();
   }
 
-  private agregarDictado(texto: string): void {
+  private mostrarDictado(resultados: any): void {
+    let texto = '';
+    for (let i = 0; i < resultados.length; i++) {
+      texto = texto + resultados[i][0].transcript;
+    }
     const notas = this.formulario.controls.notas;
-    const nuevo = (notas.value ? notas.value.trimEnd() + ' ' : '') + texto.trim();
-    notas.setValue(nuevo.slice(0, 500));
+    const inicio = this.notasAntesDeDictar ? this.notasAntesDeDictar + ' ' : '';
+    notas.setValue((inicio + texto.trim()).slice(0, 500));
     notas.markAsDirty();
   }
 
