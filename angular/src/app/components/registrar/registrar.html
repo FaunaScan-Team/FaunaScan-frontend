@@ -7,6 +7,7 @@
   @if (guardadoOffline()) {
     <p class="aviso aviso--exito" role="status">
       Sin conexión: el avistamiento se guardó en este dispositivo y se enviará solo cuando vuelva el internet.
+      La foto no se puede subir sin conexión: agrégala desde tu historial cuando vuelvas a tener internet.
     </p>
   } @else if (guardado()) {
     <p class="aviso aviso--exito" role="status">
@@ -19,27 +20,85 @@
 
   <form class="registrar__layout" [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
     <div class="registrar__columna">
-      <div class="card" role="group" aria-labelledby="titulo-especie">
-        <h2 class="card__title" id="titulo-especie">Especie observada *</h2>
-        <div class="chips" role="radiogroup" aria-label="Especie observada">
-          @for (especie of especies(); track especie.idEspecie) {
-            <button
-              type="button"
-              class="chip"
-              role="radio"
-              [class.chip--activa]="formulario.controls.especieId.value === especie.idEspecie"
-              [attr.aria-checked]="formulario.controls.especieId.value === especie.idEspecie"
-              [title]="especie.nombreCientifico"
-              (click)="seleccionarEspecie(especie.idEspecie)"
-            >
-              {{ especie.nombreComun }}
+      @if (!edicion()) {
+        <div class="card" role="group" aria-labelledby="titulo-foto">
+          <h2 class="card__title" id="titulo-foto">1. Fotografía *</h2>
+          <p class="texto-suave">JPG, PNG o WEBP de hasta 5 MB. Se guarda en Cloudinary al registrar.</p>
+          @if (nombreFoto()) {
+            @if (vistaPrevia()) {
+              <img class="previa__imagen" [src]="vistaPrevia()" alt="Foto elegida del animal" />
+            }
+            <div class="previa">
+              <p class="previa__nombre">Foto elegida: <strong>{{ nombreFoto() }}</strong></p>
+              <button type="button" class="btn btn-outline" (click)="quitarFoto()" [disabled]="guardando()">Cambiar foto</button>
+            </div>
+            <!-- HU-27/28/30: Gemini sugiere la especie con la misma foto que se va a registrar -->
+            <button type="button" class="btn btn-primary btn-full" (click)="identificarConIa()" [disabled]="identificando()">
+              {{ identificando() ? 'Analizando la foto con IA…' : 'Identificar con IA' }}
             </button>
+          } @else {
+            <label class="selector" for="foto">
+              Elegir o tomar foto
+              <input id="foto" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" (change)="elegirFoto($event)" />
+            </label>
+          }
+          @if (errorFoto()) {
+            <p class="error" role="alert">{{ errorFoto() }}</p>
+          } @else if (tieneError('foto')) {
+            <p class="error">Adjunta una foto del animal antes de guardar.</p>
+          }
+          @if (resultadoIa(); as r) {
+            <div class="ia-resultado" role="status">
+              <p class="texto-suave">{{ r.mensaje }}</p>
+              @if (r.sugerencias.length > 0) {
+                <p class="ia-resultado__titulo">Especies sugeridas por la IA (elige una):</p>
+                <div class="chips">
+                  @for (s of r.sugerencias; track s.idEspecie) {
+                    <button type="button" class="chip" [class.chip--activa]="formulario.controls.especieId.value === s.idEspecie"
+                            (click)="seleccionarEspecie(s.idEspecie)">
+                      {{ s.nombreComun }} · {{ (s.confianza * 100).toFixed(0) }}%
+                    </button>
+                  }
+                </div>
+              }
+            </div>
           }
         </div>
+      }
+
+      <div class="card" role="group" aria-labelledby="titulo-especie">
+        <h2 class="card__title" id="titulo-especie">{{ edicion() ? 'Especie observada *' : '2. Especie observada *' }}</h2>
+        <mat-form-field appearance="outline" class="campo-completo">
+          <mat-label>Buscar especie</mat-label>
+          <input matInput type="search" autocomplete="off" placeholder="Nombre común o científico (ej. cóndor)"
+                 [value]="textoEspecie()" (input)="escribirEspecie($event)" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="campo-completo">
+          <mat-label>Especie observada</mat-label>
+          <mat-select formControlName="especieId">
+            @for (especie of especiesFiltradas(); track especie.idEspecie) {
+              <mat-option [value]="especie.idEspecie">{{ especie.nombreComun }} ({{ especie.nombreCientifico }})</mat-option>
+            } @empty {
+              <mat-option disabled>Ninguna especie coincide con "{{ textoEspecie() }}"</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        @if (especieElegida(); as elegida) {
+          @if (eligioNoIdentificada()) {
+            <p class="aviso aviso--info">
+              Describe al animal en la descripción (tamaño, colores, comportamiento). Un investigador asignará la especie al validar el registro.
+            </p>
+          } @else {
+            <p class="estado-conservacion">Estado de conservación: <span class="estado-conservacion__etiqueta">{{ elegida.nombreCategoria }}</span></p>
+          }
+        }
         @if (tieneError('especieId')) {
           <p class="error">Selecciona una especie antes de guardar.</p>
         }
-        <a routerLink="/catalogo" class="enlace">¿No está en la lista? Revisa el catálogo</a>
+        @if (noIdentificada()) {
+          <button type="button" class="enlace enlace--boton" (click)="elegirNoIdentificada()">¿No figura en la lista o no sabes qué especie es?</button>
+        }
+        <a routerLink="/catalogo" class="enlace">Revisa el catálogo de especies</a>
       </div>
 
       <div class="card">
@@ -50,7 +109,7 @@
             Agregar observaciones detalladas
           </a>
         } @else {
-          <p class="aviso aviso--info">Al guardar el avistamiento pasarás a agregar el clima (Open-Meteo) y las notas, también por voz.</p>
+          <p class="aviso aviso--info">Al guardar el avistamiento pasarás a agregar el clima, el número de individuos y tus notas (también por voz).</p>
         }
       </div>
     </div>
@@ -73,8 +132,11 @@
         <div class="campo">
           <label for="area">Área o lugar *</label>
           <input id="area" class="input" type="text" formControlName="area" placeholder="Ej: Reserva Nacional de Paracas" />
+          @if (lugarSugerido() && formulario.controls.area.value === lugarSugerido()) {
+            <p class="texto-suave">Sugerido por OpenStreetMap según el punto del mapa. Puedes editarlo.</p>
+          }
           @if (tieneError('area', 'required')) {
-            <p class="error">Indica dónde lo viste.</p>
+            <p class="error">Indica dónde lo viste o marca el punto en el mapa.</p>
           }
           @if (tieneError('area', 'minlength')) {
             <p class="error">Escribe al menos 3 caracteres.</p>
@@ -94,24 +156,26 @@
 
       <div class="card">
         <h2 class="card__title">Ubicación</h2>
+        <p class="texto-suave">Haz clic en el mapa donde viste al animal, o escribe las coordenadas.</p>
+        <div id="mapa-registro" class="mapa-registro" aria-label="Mapa para marcar la ubicación del avistamiento"></div>
         <div class="fila">
           <div class="campo">
             <label for="latitud">Latitud *</label>
-            <input id="latitud" class="input" type="number" step="0.000001" formControlName="latitud" placeholder="-12.0464" />
+            <input id="latitud" class="input" type="number" step="0.000001" formControlName="latitud" placeholder="-12.0464" (change)="moverMarcador(true)" />
             @if (tieneError('latitud')) {
               <p class="error">Obligatoria, entre -90 y 90.</p>
             }
           </div>
           <div class="campo">
             <label for="longitud">Longitud *</label>
-            <input id="longitud" class="input" type="number" step="0.000001" formControlName="longitud" placeholder="-77.0428" />
+            <input id="longitud" class="input" type="number" step="0.000001" formControlName="longitud" placeholder="-77.0428" (change)="moverMarcador(true)" />
             @if (tieneError('longitud')) {
               <p class="error">Obligatoria, entre -180 y 180.</p>
             }
           </div>
         </div>
         <button type="button" class="btn btn-outline" (click)="usarUbicacion()" [disabled]="ubicando()">
-          {{ ubicando() ? 'Obteniendo ubicación…' : '📍 Usar mi ubicación actual' }}
+          {{ ubicando() ? 'Obteniendo ubicación…' : 'Usar mi ubicación actual' }}
         </button>
         @if (errorUbicacion()) {
           <p class="error">{{ errorUbicacion() }}</p>
