@@ -1,41 +1,41 @@
 <section class="pagina">
-    <a class="back" routerLink="/catalogo">{{ idioma.t('detalle.volver') }}</a>
+    <a class="back" routerLink="/catalogo">← Volver al catálogo</a>
 
-    @if (especie) {
+    @if (especie(); as e) {
         <header>
-            <p class="eyebrow">{{ idioma.t('detalle.eyebrow') }}</p>
-            <h1>{{ especie.nombreComun }}</h1>
-            <p class="scientific">{{ especie.nombreCientifico }}</p>
+            <p class="eyebrow">FICHA DE ESPECIE</p>
+            <h1>{{ e.nombreComun }}</h1>
+            <p class="scientific">{{ e.nombreCientifico }}</p>
         </header>
 
         <article class="detail">
-            <div class="photo"><img [src]="imagen()" [alt]="especie.nombreComun"></div>
+            <div class="photo"><img [src]="imagen()" [alt]="e.nombreComun"></div>
             <div class="information">
-                <h2>{{ idioma.t('detalle.info') }}</h2>
+                <h2>Información de la especie</h2>
                 <dl>
-                    <dt>{{ idioma.t('detalle.nombreComun') }}</dt><dd>{{ especie.nombreComun }}</dd>
-                    <dt>{{ idioma.t('detalle.nombreCientifico') }}</dt><dd><i>{{ especie.nombreCientifico }}</i></dd>
-                    <dt>{{ idioma.t('detalle.familia') }}</dt><dd>{{ especie.nombreFamilia }}</dd>
-                    <dt>{{ idioma.t('detalle.estado') }}</dt><dd>{{ especie.nombreCategoria }}</dd>
+                    <dt>Nombre común</dt><dd>{{ e.nombreComun }}</dd>
+                    <dt>Nombre científico</dt><dd><i>{{ e.nombreCientifico }}</i></dd>
+                    <dt>Familia</dt><dd>{{ e.nombreFamilia }}</dd>
+                    <dt>Estado de conservación</dt><dd>{{ e.nombreCategoria }}</dd>
                 </dl>
             </div>
         </article>
 
-        @if (guia) {
+        @if (guia(); as g) {
             <article class="guia">
-                <h2>{{ idioma.t('detalle.guia') }}</h2>
-                <p>{{ guia.pistasIdentificacion || idioma.t('detalle.sinPistas') }}</p>
+                <h2>Guía de identificación</h2>
+                <p>{{ g.pistasIdentificacion || 'Esta especie todavía no tiene pistas registradas.' }}</p>
             </article>
         }
 
-        <a class="primary" routerLink="/registrar" [queryParams]="{idEspecie: especie.idEspecie}">{{ idioma.t('detalle.registrar') }}</a>
+        <a class="primary" routerLink="/registrar" [queryParams]="{idEspecie: e.idEspecie}">Registrar un avistamiento de esta especie</a>
     }
 
-    @if (noEncontrada) {
+    @if (noEncontrada()) {
         <section class="empty" role="status">
-            <h1>{{ idioma.t('detalle.noEncontrada') }}</h1>
-            <p>{{ idioma.t('detalle.noEncontradaTexto') }}</p>
-            <a class="primary" routerLink="/catalogo">{{ idioma.t('detalle.explorar') }}</a>
+            <h1>Especie no encontrada</h1>
+            <p>El identificador de la URL no corresponde a ninguna especie del catálogo.</p>
+            <a class="primary" routerLink="/catalogo">Explorar catálogo</a>
         </section>
     }
 </section>

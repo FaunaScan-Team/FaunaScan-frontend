@@ -1,12 +1,11 @@
-import {Component, inject} from '@angular/core';
+import {Component, inject, signal} from '@angular/core';
 import {FormBuilder, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {RouterLink} from '@angular/router';
 import {MatFormField, MatInput, MatLabel} from '@angular/material/input';
 import {MatSelect, MatOption} from '@angular/material/select';
 import {MatButton} from '@angular/material/button';
-import {Especie} from '../../models/especie';
+import {Especie, NO_IDENTIFICADA} from '../../models/especie';
 import {EspecieService} from '../../servicios/especie.service';
-import {IdiomaService} from '../../servicios/idioma.service';
 
 @Component({
     selector: 'app-catalogo',
@@ -15,15 +14,14 @@ import {IdiomaService} from '../../servicios/idioma.service';
     styleUrl: './catalogo.css',
 })
 export class Catalogo {
-    especies: Especie[] = [];
-    especiesFiltradas: Especie[] = [];
-    categorias: string[] = [];
-    cargando: boolean = true;
-    error: string = '';
+    especies = signal<Especie[]>([]);
+    especiesFiltradas = signal<Especie[]>([]);
+    categorias = signal<string[]>([]);
+    cargando = signal<boolean>(true);
+    error = signal<string>('');
     filtrosForm: FormGroup;
     fb: FormBuilder = inject(FormBuilder);
     especieService: EspecieService = inject(EspecieService);
-    idioma: IdiomaService = inject(IdiomaService);
 
     constructor() {
         this.filtrosForm = this.fb.group({
@@ -41,15 +39,17 @@ export class Catalogo {
         this.especieService.list().subscribe({
             next: data => {
                 console.log('Especies traídas por API:', data);
-                this.especies = data;
-                this.categorias = [...new Set(data.map(e => e.nombreCategoria))];
-                this.cargando = false;
+                // "Especie no identificada" solo sirve para registrar; no es una especie del catálogo
+                const especies = data.filter(e => e.nombreCientifico !== NO_IDENTIFICADA);
+                this.especies.set(especies);
+                this.categorias.set([...new Set(especies.map(e => e.nombreCategoria))]);
+                this.cargando.set(false);
                 this.filtrar();
             },
             error: err => {
                 console.log('Error al cargar especies:', err.status);
-                this.cargando = false;
-                this.error = 'No se pudo cargar el catálogo. Intenta más tarde.';
+                this.cargando.set(false);
+                this.error.set('No se pudo cargar el catálogo. Intenta más tarde.');
             }
         });
     }
@@ -57,10 +57,10 @@ export class Catalogo {
     filtrar() {
         const texto = this.normalizar(this.filtrosForm.value.texto);
         const categoria = this.filtrosForm.value.categoria;
-        this.especiesFiltradas = this.especies.filter(e =>
+        this.especiesFiltradas.set(this.especies().filter(e =>
             this.normalizar(e.nombreComun + ' ' + e.nombreCientifico).includes(texto) &&
             (categoria === '' || e.nombreCategoria === categoria)
-        );
+        ));
     }
 
     limpiar() {
