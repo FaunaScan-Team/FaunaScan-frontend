@@ -19,14 +19,43 @@
     </div>
 
     <span class="verificar-contador">
-      {{ dataSource.data.length }} pendientes
+      {{ dataSource.data.length }} de {{ todos.length }} pendientes
     </span>
   </div>
 
-  <p class="verificar-aviso-prototipo">
-    Los registros se consultan desde la API de FaunaScan.
-    La validación requiere permisos de investigador.
-  </p>
+  <form [formGroup]="filtrosForm" class="verificar-filtros" aria-label="Filtros de la bandeja">
+    <label>
+      Registrado por
+      <input type="text" formControlName="usuario" placeholder="Nombre del voluntario">
+    </label>
+    <label>
+      Desde
+      <input type="date" formControlName="desde" [max]="hoy">
+    </label>
+    <label>
+      Hasta
+      <input type="date" formControlName="hasta" [max]="hoy">
+    </label>
+    <label>
+      Evidencia
+      <select formControlName="foto">
+        <option value="todos">Con y sin foto</option>
+        <option value="con">Con foto</option>
+        <option value="sin">Sin foto</option>
+      </select>
+    </label>
+    <label>
+      Ordenar por
+      <select formControlName="orden">
+        <option value="reciente">Más reciente</option>
+        <option value="antiguo">Más antiguo</option>
+        <option value="especie">Especie (A-Z)</option>
+      </select>
+    </label>
+    <button type="button" class="verificar-boton verificar-boton--secundario" (click)="limpiarFiltros()">
+      Limpiar filtros
+    </button>
+  </form>
 
   <button
     type="button"
@@ -56,6 +85,21 @@
       matSort
       class="verificar-tabla"
       aria-label="Avistamientos pendientes de validación">
+
+      <ng-container matColumnDef="evidencia">
+        <th mat-header-cell *matHeaderCellDef>
+          Evidencia
+        </th>
+
+        <td mat-cell *matCellDef="let av">
+          @if (av.rutaImagen) {
+            <img class="verificar-foto" [src]="av.rutaImagen"
+                 [alt]="'Foto de ' + (av.nombreEspecie || 'la especie')" loading="lazy">
+          } @else {
+            <span class="verificar-sin-foto">Sin foto</span>
+          }
+        </td>
+      </ng-container>
 
       <ng-container matColumnDef="idAvistamiento">
         <th mat-header-cell
@@ -90,6 +134,18 @@
 
         <td mat-cell *matCellDef="let av">
           {{ av.nombreUsuario || 'Usuario no identificado' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="direccion">
+        <th mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header>
+          Lugar
+        </th>
+
+        <td mat-cell *matCellDef="let av">
+          {{ av.direccion || 'Sin dirección' }}
         </td>
       </ng-container>
 
@@ -167,7 +223,7 @@
         <td class="mat-cell verificar-vacio"
             [attr.colspan]="columnas.length">
           @if (!cargando && !error) {
-            No hay avistamientos pendientes.
+            No hay avistamientos pendientes con esos filtros.
           }
         </td>
       </tr>

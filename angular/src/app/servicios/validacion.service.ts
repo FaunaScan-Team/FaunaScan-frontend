@@ -21,6 +21,10 @@ export interface AvistamientoApi {
   idInvestigadorValidador: number | null;
   sincronizadoLocal: boolean | null;
   fechaRegistro: string | null;
+  // Solo lectura: foto principal, nombre científico y lugar del avistamiento
+  nombreCientifico: string | null;
+  direccion: string | null;
+  rutaImagen: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -39,6 +43,14 @@ export class ValidacionService {
   obtenerDetalle(id: number): Observable<AvistamientoApi> {
     return this.http.get<AvistamientoApi>(
       `${this.url}/${id}`
+    );
+  }
+
+  // HU-29/HU-50: el investigador asigna o corrige la especie antes de validar
+  cambiarEspecie(id: number, idEspecie: number): Observable<AvistamientoApi> {
+    return this.http.put<AvistamientoApi>(
+      `${this.url}/${id}/especie`,
+      { idEspecie }
     );
   }
 

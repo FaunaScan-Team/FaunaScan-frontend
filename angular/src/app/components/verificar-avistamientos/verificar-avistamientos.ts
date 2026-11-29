@@ -1,5 +1,5 @@
 
-import { DatePipe } from '@angular/common';
+import { DatePipe, formatDate } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   AfterViewInit,
@@ -9,6 +9,9 @@ import {
   inject
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
+import { DialogoConfirmar } from '../admin/dialogo-confirmar';
 
 import {
   MatTableDataSource,
@@ -38,6 +41,7 @@ import {
   imports: [
     DatePipe,
     RouterLink,
+    ReactiveFormsModule,
     MatTableModule,
     MatPaginatorModule,
     MatSortModule,
@@ -51,6 +55,10 @@ export class VerificarAvistamientos
 
   private readonly validacionService = inject(ValidacionService);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly dialog = inject(MatDialog);
+  private readonly fb = inject(FormBuilder);
+  // Fecha de hoy (AAAA-MM-DD) para que los filtros no acepten fechas futuras
+  readonly hoy = formatDate(new Date(), 'yyyy-MM-dd', 'en-US');
 
   @ViewChild(MatPaginator)
   paginator!: MatPaginator;
@@ -59,9 +67,11 @@ export class VerificarAvistamientos
   sort!: MatSort;
 
   columnas: string[] = [
+    'evidencia',
     'idAvistamiento',
     'nombreEspecie',
     'nombreUsuario',
+    'direccion',
     'fechaAvistamiento',
     'estadoValidacion',
     'acciones'
@@ -69,12 +79,23 @@ export class VerificarAvistamientos
 
   dataSource = new MatTableDataSource<AvistamientoApi>([]);
 
+  // HU-50: todos los pendientes que trajo la API; los filtros se aplican sobre esta lista
+  todos: AvistamientoApi[] = [];
+  filtrosForm: FormGroup = this.fb.group({
+    usuario: [''],
+    desde: [''],
+    hasta: [''],
+    foto: ['todos'],
+    orden: ['reciente']
+  });
+
   cargando = false;
   procesandoId: number | null = null;
   error = '';
 
   ngOnInit(): void {
     this.cargarPendientes();
+    this.filtrosForm.valueChanges.subscribe(() => this.aplicarFiltros());
   }
 
   ngAfterViewInit(): void {
@@ -88,7 +109,8 @@ export class VerificarAvistamientos
 
     this.validacionService.obtenerPendientes().subscribe({
       next: (registros: AvistamientoApi[]) => {
-        this.dataSource.data = registros;
+        this.todos = registros;
+        this.aplicarFiltros();
         this.cargando = false;
       },
       error: (error: HttpErrorResponse) => {
@@ -98,11 +120,55 @@ export class VerificarAvistamientos
     });
   }
 
+  // Filtros de la bandeja: quién registró, rango de fechas, con o sin foto y orden
+  aplicarFiltros(): void {
+    const f = this.filtrosForm.value;
+    const texto = (f.usuario || '').trim().toLowerCase();
+    const lista = this.todos.filter(av => {
+      const fecha = (av.fechaAvistamiento || '').substring(0, 10);
+      if (texto && !(av.nombreUsuario || '').toLowerCase().includes(texto)) return false;
+      if (f.desde && fecha < f.desde) return false;
+      if (f.hasta && fecha > f.hasta) return false;
+      if (f.foto === 'con' && !av.rutaImagen) return false;
+      if (f.foto === 'sin' && av.rutaImagen) return false;
+      return true;
+    });
+    if (f.orden === 'especie') {
+      lista.sort((a, b) => (a.nombreEspecie || '').localeCompare(b.nombreEspecie || '', 'es'));
+    } else if (f.orden === 'antiguo') {
+      lista.sort((a, b) => (a.fechaAvistamiento || '').localeCompare(b.fechaAvistamiento || ''));
+    } else {
+      lista.sort((a, b) => (b.fechaAvistamiento || '').localeCompare(a.fechaAvistamiento || ''));
+    }
+    this.dataSource.data = lista;
+  }
+
+  limpiarFiltros(): void {
+    this.filtrosForm.reset({usuario: '', desde: '', hasta: '', foto: 'todos', orden: 'reciente'});
+  }
+
+  // HU-50: confirmar antes de validar o rechazar
   resolver(id: number, estado: DecisionValidacion): void {
     if (this.procesandoId !== null) {
       return;
     }
+    const validar = estado === 'validado';
+    const dialogo = this.dialog.open(DialogoConfirmar, {
+      data: {
+        titulo: validar ? 'Confirmar validación' : 'Confirmar rechazo',
+        mensaje: (validar ? '¿Confirmas la validación del registro #' : '¿Confirmas el rechazo del registro #')
+          + id + '? Se notificará al autor del avistamiento.',
+        boton: validar ? 'Validar' : 'Rechazar'
+      }
+    });
+    dialogo.afterClosed().subscribe(acepto => {
+      if (acepto) {
+        this.enviarDecision(id, estado);
+      }
+    });
+  }
 
+  private enviarDecision(id: number, estado: DecisionValidacion): void {
     this.procesandoId = id;
     this.error = '';
 

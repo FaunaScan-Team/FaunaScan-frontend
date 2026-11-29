@@ -31,6 +31,12 @@
       <article class="detalle-tarjeta detalle-panel">
         <h2>Información del avistamiento</h2>
 
+        @if (fotoPrincipal) {
+          <img class="detalle-foto" [src]="fotoPrincipal" [alt]="'Foto del avistamiento de ' + av.nombreEspecie" />
+        } @else {
+          <p class="detalle-sin-foto">Este registro no tiene foto adjunta.</p>
+        }
+
         <p>
           <strong>ID del registro:</strong>
           {{ av.idAvistamiento }}
@@ -41,14 +47,30 @@
           {{ av.nombreEspecie || 'Sin identificar' }}
         </p>
 
-        <p>
-          <strong>ID de especie:</strong>
-          {{ av.idEspecie }}
-        </p>
+        @if ((av.estadoValidacion || '').toLowerCase() === 'pendiente') {
+          @if (esNoIdentificada()) {
+            <p class="detalle-alerta">
+              El voluntario no reconoció la especie. Revisa la foto y la descripción y asígnale la especie antes de validar.
+            </p>
+          }
+          <div class="detalle-especie">
+            <label for="nueva-especie">{{ esNoIdentificada() ? 'Asignar especie' : '¿La especie no es correcta? Cámbiala' }}</label>
+            <select id="nueva-especie" (change)="elegirEspecie($event)">
+              <option value="0">Elige una especie del catálogo</option>
+              @for (especie of especies; track especie.idEspecie) {
+                <option [value]="especie.idEspecie" [selected]="especie.idEspecie === especieNueva">{{ especie.nombreComun }} ({{ especie.nombreCientifico }})</option>
+              }
+            </select>
+            <button type="button" class="detalle-boton detalle-boton--secundario"
+                    [disabled]="especieNueva === 0 || procesando" (click)="cambiarEspecie()">
+              Guardar especie
+            </button>
+          </div>
+        }
 
         <p>
-          <strong>Ubicación (ID):</strong>
-          {{ av.idUbicacion }}
+          <strong>Lugar:</strong>
+          {{ lugar || 'Cargando ubicación...' }}
         </p>
 
         <p>
@@ -72,7 +94,7 @@
         <span
           class="detalle-etiqueta"
           [class.detalle-etiqueta--pendiente]="
-            av.estadoValidacion?.toLowerCase() === 'pendiente'
+            (av.estadoValidacion || '').toLowerCase() === 'pendiente'
           ">
           {{ av.estadoValidacion || 'Sin estado' }}
         </span>
@@ -80,11 +102,6 @@
         <p>
           <strong>Registrado por:</strong>
           {{ av.nombreUsuario || 'Usuario no identificado' }}
-        </p>
-
-        <p>
-          <strong>ID del usuario:</strong>
-          {{ av.idUsuario ?? 'No disponible' }}
         </p>
 
         <p>
@@ -101,20 +118,15 @@
           </p>
         }
 
-        @if (av.idInvestigadorValidador) {
-          <p>
-            <strong>ID del investigador validador:</strong>
-            {{ av.idInvestigadorValidador }}
-          </p>
-        }
 
-        @if (av.estadoValidacion?.toLowerCase() === 'pendiente') {
+        @if ((av.estadoValidacion || '').toLowerCase() === 'pendiente') {
           <div class="detalle-acciones">
 
             <button
               type="button"
               class="detalle-boton detalle-boton--principal"
-              [disabled]="procesando"
+              [disabled]="procesando || esNoIdentificada()"
+              [title]="esNoIdentificada() ? 'Primero asigna la especie' : 'Validar el avistamiento'"
               (click)="resolver('validado')">
               Validar
             </button>

@@ -1,15 +1,21 @@
 
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatDialog } from '@angular/material/dialog';
+import { DialogoConfirmar } from '../admin/dialogo-confirmar';
 
 import {
   AvistamientoApi,
   DecisionValidacion,
   ValidacionService
 } from '../../servicios/validacion.service';
+import { ImagenAvistamientoService } from '../../servicios/imagen-avistamiento.service';
+import { AvistamientoService } from '../../servicios/avistamiento.service';
+import { EspecieService } from '../../servicios/especie.service';
+import { Especie, NO_IDENTIFICADA } from '../../models/especie';
 
 @Component({
   selector: 'app-detalle-verificacion',
@@ -22,11 +28,22 @@ export class DetalleVerificacion implements OnInit {
   private readonly router = inject(Router);
   private readonly validacionService = inject(ValidacionService);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly dialog = inject(MatDialog);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly imagenService = inject(ImagenAvistamientoService);
+  private readonly avistamientoService = inject(AvistamientoService);
+  private readonly especieService = inject(EspecieService);
 
   registro: AvistamientoApi | null = null;
+  // Evidencia para decidir: la foto principal y el lugar del avistamiento
+  fotoPrincipal = '';
+  lugar = '';
   cargando = false;
   procesando = false;
   error = '';
+  // Catálogo para corregir la especie y la especie elegida en la lista
+  especies: Especie[] = [];
+  especieNueva = 0;
 
   ngOnInit(): void {
     const parametro = this.ruta.snapshot.paramMap.get('id');
@@ -38,6 +55,49 @@ export class DetalleVerificacion implements OnInit {
     }
 
     this.cargarDetalle(id);
+    this.cargarEspecies();
+  }
+
+  // Lista del catálogo (sin la opción "Especie no identificada")
+  cargarEspecies(): void {
+    this.especieService.list().subscribe({
+      next: (data) => {
+        this.especies = data.filter(e => e.nombreCientifico !== NO_IDENTIFICADA);
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  // true si el voluntario registró el animal como "Especie no identificada"
+  esNoIdentificada(): boolean {
+    return this.registro !== null && this.registro.nombreCientifico === NO_IDENTIFICADA;
+  }
+
+  elegirEspecie(evento: Event): void {
+    this.especieNueva = Number((evento.target as HTMLSelectElement).value);
+  }
+
+  // HU-29/HU-50: asigna la especie correcta al avistamiento
+  cambiarEspecie(): void {
+    const avistamiento = this.registro;
+    if (!avistamiento || this.especieNueva === 0 || this.procesando) {
+      return;
+    }
+    this.procesando = true;
+    this.validacionService.cambiarEspecie(avistamiento.idAvistamiento, this.especieNueva).subscribe({
+      next: (actualizado) => {
+        this.registro = actualizado;
+        this.especieNueva = 0;
+        this.procesando = false;
+        this.snackBar.open('Especie actualizada: ' + actualizado.nombreEspecie, 'Cerrar', { duration: 3000 });
+        this.cdr.markForCheck();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.procesando = false;
+        this.error = this.obtenerMensajeError(error);
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   cargarDetalle(id: number): void {
@@ -48,15 +108,45 @@ export class DetalleVerificacion implements OnInit {
       next: (avistamiento) => {
         this.registro = avistamiento;
         this.cargando = false;
+        this.cdr.markForCheck();
+        this.cargarFoto(id);
+        this.cargarLugar(avistamiento.idUbicacion);
       },
       error: (error: HttpErrorResponse) => {
         this.registro = null;
         this.cargando = false;
         this.error = this.obtenerMensajeError(error);
+        this.cdr.markForCheck();
       }
     });
   }
 
+  // GET /avistamientos/{id}/imagenes: se muestra la principal (o la primera)
+  cargarFoto(id: number): void {
+    this.imagenService.list(id).subscribe({
+      next: (imagenes) => {
+        const principal = imagenes.find(imagen => imagen.esPrincipal);
+        if (principal) {
+          this.fotoPrincipal = principal.rutaImagen;
+        } else if (imagenes.length > 0) {
+          this.fotoPrincipal = imagenes[0].rutaImagen;
+        }
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  // GET /ubicaciones/{id}: nombre del lugar y coordenadas
+  cargarLugar(idUbicacion: number): void {
+    this.avistamientoService.listUbicacion(idUbicacion).subscribe({
+      next: (ubicacion) => {
+        this.lugar = ubicacion.direccion + ' (' + ubicacion.latitud + ', ' + ubicacion.longitud + ')';
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  // HU-50: antes de validar o rechazar se pide confirmación
   resolver(estado: DecisionValidacion): void {
     const avistamiento = this.registro;
 
@@ -64,11 +154,28 @@ export class DetalleVerificacion implements OnInit {
       return;
     }
 
-    if (avistamiento.estadoValidacion?.toLowerCase() !== 'pendiente') {
+    if ((avistamiento.estadoValidacion || '').toLowerCase() !== 'pendiente') {
       this.error = 'Este avistamiento ya no está pendiente.';
       return;
     }
 
+    const validar = estado === 'validado';
+    const dialogo = this.dialog.open(DialogoConfirmar, {
+      data: {
+        titulo: validar ? 'Confirmar validación' : 'Confirmar rechazo',
+        mensaje: (validar ? '¿Confirmas la validación del registro #' : '¿Confirmas el rechazo del registro #')
+          + avistamiento.idAvistamiento + '? Se notificará al autor del avistamiento.',
+        boton: validar ? 'Validar' : 'Rechazar'
+      }
+    });
+    dialogo.afterClosed().subscribe(acepto => {
+      if (acepto) {
+        this.enviarDecision(avistamiento, estado);
+      }
+    });
+  }
+
+  private enviarDecision(avistamiento: AvistamientoApi, estado: DecisionValidacion): void {
     this.procesando = true;
     this.error = '';
 
@@ -91,6 +198,7 @@ export class DetalleVerificacion implements OnInit {
         error: (error: HttpErrorResponse) => {
           this.procesando = false;
           this.error = this.obtenerMensajeError(error);
+          this.cdr.markForCheck();
 
           this.snackBar.open(this.error, 'Cerrar', {
             duration: 5000
