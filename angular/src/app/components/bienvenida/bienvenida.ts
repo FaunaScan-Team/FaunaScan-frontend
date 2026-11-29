@@ -17,27 +17,27 @@ export class Bienvenida {
   pasoActual: number = 0;
   pasos: PasoTutorial[] = [
     {
-      icono: 'assets/images/tutorial/bienvenida.webp',
+      icono: 'assets/images/tutorial/bienvenida.png',
       titulo: 'Bienvenido a FaunaScan',
       descripcion: 'Con FaunaScan registras la fauna silvestre que observas y ayudas a conocer la biodiversidad del Perú. Te mostramos lo básico en cinco pasos.'
     },
     {
-      icono: 'assets/images/tutorial/buscar-especie.webp',
+      icono: 'assets/images/tutorial/buscar-especie.png',
       titulo: 'Explora el catálogo',
       descripcion: 'Busca especies por nombre común o científico y revisa su familia y su categoría de conservación.'
     },
     {
-      icono: 'assets/images/tutorial/registrar-foto.webp',
+      icono: 'assets/images/tutorial/registrar-foto.png',
       titulo: 'Registra un avistamiento',
       descripcion: 'Elige la especie, agrega una foto, la ubicación y tus observaciones. Un investigador lo revisará y validará.'
     },
     {
-      icono: 'assets/images/tutorial/mapa-peru.webp',
+      icono: 'assets/images/tutorial/mapa-peru.png',
       titulo: 'Consulta el mapa y tu historial',
       descripcion: 'Mira dónde se observó cada especie y revisa el estado de tus registros: pendiente, validado o rechazado.'
     },
     {
-      icono: 'assets/images/tutorial/contribucion.webp',
+      icono: 'assets/images/tutorial/contribucion.png',
       titulo: 'Sigue tu progreso',
       descripcion: 'En Mi perfil verás tus avistamientos, las especies y zonas que registraste y los logros que vas desbloqueando.'
     },
