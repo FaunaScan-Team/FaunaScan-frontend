@@ -39,8 +39,4 @@ export class CloudinaryService {
     return 'No se pudo subir la foto. Inténtalo de nuevo.';
   }
 
-  // Indica si el error vino de Cloudinary (y no de nuestra API)
-  esErrorDeCloudinary(error: HttpErrorResponse): boolean {
-    return error.url != null && error.url.startsWith('https://api.cloudinary.com/');
-  }
 }
