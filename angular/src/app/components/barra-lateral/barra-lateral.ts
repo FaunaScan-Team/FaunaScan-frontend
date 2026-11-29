@@ -1,7 +1,6 @@
 import {Component, inject, input, output} from '@angular/core';
 import {Router, RouterLink, RouterLinkActive} from '@angular/router';
 import {AuthService} from '../../servicios/auth.service';
-import {IdiomaService} from '../../servicios/idioma.service';
 
 interface EnlaceLateral {
     ruta: string;
@@ -20,12 +19,24 @@ export class BarraLateral {
     abierta = input<boolean>(false);
     cerrar = output<void>();
     authService: AuthService = inject(AuthService);
-    idioma: IdiomaService = inject(IdiomaService);
     private router: Router = inject(Router);
 
-    // Los enlaces cambian según el rol: Reportes y Verificar son solo para investigadores
+    // Los enlaces cambian según el rol:
+    // voluntario: registra y ve su contribución; investigador: además valida y hace reportes;
+    // administrador: gestiona usuarios y catálogo (no registra ni valida avistamientos)
     enlaces(): EnlaceLateral[] {
-        const investigador = this.authService.rol() !== 'ROLE_VOLUNTARIO';
+        if (this.authService.rol() === 'ROLE_ADMIN') {
+            return [
+                {ruta: '/panel/admin', texto: 'Principal', icono: 'Principal.png'},
+                {ruta: '/admin/usuarios', texto: 'Usuarios', icono: 'PerfilBlanco.png'},
+                {ruta: '/admin/catalogo', texto: 'Gestionar catálogo', icono: 'AvistamientoBlanco.png'},
+                {ruta: '/mapa', texto: 'Mapa', icono: 'Mapa.png'},
+                {ruta: '/catalogo', texto: 'Catálogo', icono: 'CatalogoBlanco.png'},
+                {ruta: '/reportes', texto: 'Reportes', icono: 'Reportes.png'},
+                {ruta: '/actividades', texto: 'Comunidad', icono: 'ComunidadBlanco.png'},
+            ];
+        }
+        const investigador = this.authService.rol() === 'ROLE_INVESTIGADOR';
         const lista: EnlaceLateral[] = [
             {ruta: this.authService.panelSegunRol(), texto: 'Principal', icono: 'Principal.png'},
             {ruta: '/registrar', texto: 'Registrar', icono: 'Registrar.png'},
@@ -38,6 +49,8 @@ export class BarraLateral {
         } else {
             lista.push({ruta: '/mi-contribucion', texto: 'Mi contribución', icono: 'Reportes.png'});
         }
+        // HU-21: la actividad de la comunidad la ven todos los roles
+        lista.push({ruta: '/actividades', texto: 'Comunidad', icono: 'ComunidadBlanco.png'});
         lista.push({ruta: '/historial', texto: 'Historial', icono: 'Historial.png'});
         return lista;
     }

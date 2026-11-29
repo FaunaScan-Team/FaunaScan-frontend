@@ -57,6 +57,17 @@ main { min-height: 60vh; }
 
 .app-topbar__menu span { display: block; height: 2px; background: var(--color-primary); border-radius: 2px; }
 
+/* Barra superior: campana, nombre, rol y avatar */
+.app-topbar__campana { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
+.app-topbar__campana:hover { background: var(--color-bg-light); }
+.app-topbar__contador { position: absolute; top: 0; right: 0; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px; background: #c62828; color: #fff; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; }
+.app-topbar__separador { width: 1px; height: 32px; background: var(--color-border); }
+.app-topbar__usuario { display: flex; align-items: center; gap: 12px; color: var(--color-text-primary); text-decoration: none; }
+.app-topbar__datos { display: grid; justify-items: end; gap: 2px; }
+.app-topbar__datos strong { font-family: var(--font-heading); font-size: 16px; }
+.app-topbar__rol { padding: 1px 10px; border-radius: 99px; background: var(--color-green-tag); color: var(--color-green-tag-text); font-size: 12px; font-weight: 600; }
+.app-topbar__avatar { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--color-primary); color: #fff; font-weight: 700; }
+
 @media (max-width: 1023px) {
   .app-shell__contenido { margin-left: 0; }
   .app-topbar { justify-content: space-between; padding: 0 16px; }
@@ -65,5 +76,6 @@ main { min-height: 60vh; }
 
 @media (max-width: 480px) {
   .app-topbar__acciones { gap: 14px; }
+  .app-topbar__datos { display: none; }
   .app-topbar__accion { font-size: var(--text-sm); }
 }
