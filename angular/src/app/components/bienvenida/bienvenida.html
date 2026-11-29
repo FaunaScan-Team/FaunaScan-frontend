@@ -3,7 +3,7 @@
     <mat-card-content>
       <p class="bienvenida__contador">Paso {{ pasoActual + 1 }} de {{ pasos.length }}</p>
 
-      <div class="bienvenida__icono" aria-hidden="true">{{ pasos[pasoActual].icono }}</div>
+      <img class="bienvenida__icono" [src]="pasos[pasoActual].icono" alt="" width="120" height="120" />
       <h1 class="bienvenida__titulo" id="tutorial-titulo">{{ pasos[pasoActual].titulo }}</h1>
       <p class="bienvenida__descripcion" aria-live="polite">{{ pasos[pasoActual].descripcion }}</p>
 
