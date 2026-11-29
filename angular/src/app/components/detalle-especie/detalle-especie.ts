@@ -1,9 +1,8 @@
-import {Component, inject} from '@angular/core';
+import {Component, inject, signal} from '@angular/core';
 import {ActivatedRoute, RouterLink} from '@angular/router';
 import {Especie} from '../../models/especie';
 import {GuiaIdentificacion} from '../../models/guia-identificacion';
 import {EspecieService} from '../../servicios/especie.service';
-import {IdiomaService} from '../../servicios/idioma.service';
 
 @Component({
     selector: 'app-detalle-especie',
@@ -12,13 +11,12 @@ import {IdiomaService} from '../../servicios/idioma.service';
     styleUrl: './detalle-especie.css',
 })
 export class DetalleEspecie {
-    especie: Especie | null = null;
-    guia: GuiaIdentificacion | null = null;
-    noEncontrada: boolean = false;
+    especie = signal<Especie | null>(null);
+    guia = signal<GuiaIdentificacion | null>(null);
+    noEncontrada = signal<boolean>(false);
     id: number = 0;
     route: ActivatedRoute = inject(ActivatedRoute);
     especieService: EspecieService = inject(EspecieService);
-    idioma: IdiomaService = inject(IdiomaService);
 
     ngOnInit() {
         this.route.params.subscribe(params => {
@@ -32,14 +30,14 @@ export class DetalleEspecie {
         this.especieService.listId(this.id).subscribe({
             next: data => {
                 console.log('Especie traída por API:', data);
-                this.especie = data;
-                this.noEncontrada = false;
+                this.especie.set(data);
+                this.noEncontrada.set(false);
                 this.cargarGuia();
             },
             error: err => {
                 console.log('Especie no encontrada:', err.status);
-                this.especie = null;
-                this.noEncontrada = true;
+                this.especie.set(null);
+                this.noEncontrada.set(true);
             }
         });
     }
@@ -47,12 +45,13 @@ export class DetalleEspecie {
 
     private cargarGuia() {
         this.especieService.guia(this.id).subscribe({
-            next: data => this.guia = data,
-            error: () => this.guia = null
+            next: data => this.guia.set(data),
+            error: () => this.guia.set(null)
         });
     }
 
     imagen(): string {
-        return this.especie && this.especie.imagenReferencia ? this.especie.imagenReferencia : 'assets/images/LogoFaunaScan.png';
+        const especie = this.especie();
+        return especie && especie.imagenReferencia ? especie.imagenReferencia : 'assets/images/LogoFaunaScan.png';
     }
 }

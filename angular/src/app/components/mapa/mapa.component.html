@@ -1,44 +1,76 @@
 <section class="pagina">
-    <header>
-        <p class="etiqueta">{{ idioma.t('mapa.eyebrow') }}</p>
-        <h1>{{ idioma.t('mapa.titulo') }}</h1>
+    <header class="cabecera">
+        <div>
+            <p class="etiqueta">AVISTAMIENTOS VALIDADOS</p>
+            <h1>Mapa de monitoreo territorial</h1>
+            <p class="subtitulo">Registros validados de fauna en el territorio peruano</p>
+        </div>
+        <span class="total">{{ todos().length }} avistamientos validados</span>
     </header>
 
-    <form [formGroup]="filtroForm" class="toolbar">
-        <mat-form-field appearance="fill">
-            <mat-label>{{ idioma.t('mapa.estado') }}</mat-label>
-            <mat-select formControlName="estado">
-                <mat-option value="">{{ idioma.t('mapa.todos') }}</mat-option>
-                @for (estado of estados; track estado) {
-                    <mat-option [value]="estado">{{ estado }}</mat-option>
-                }
-            </mat-select>
-        </mat-form-field>
-
-        <mat-slide-toggle [checked]="calorActivo" (change)="cambiarCalor($event.checked)">
-            {{ idioma.t('mapa.calor') }}
-        </mat-slide-toggle>
-
-        <button type="button" class="boton-ubicacion" (click)="irAMiUbicacion()" [disabled]="buscandoUbicacion">
-            <span aria-hidden="true">📍</span> {{ idioma.t('mapa.ubicacion') }}
-        </button>
-    </form>
-
-    @if (error) {
-        <p class="mensaje">{{ error }}</p>
+    @if (error()) {
+        <p class="mensaje" role="alert">{{ error() }}</p>
     }
 
-    <div id="mapa" role="region" [attr.aria-label]="idioma.t('mapa.titulo')"></div>
+    <div class="contenido">
+        <div class="mapa-caja">
+            <button type="button" class="boton-ubicacion" (click)="irAMiUbicacion()" [disabled]="buscandoUbicacion()">
+                <img src="assets/images/iconos/ubicacion.png" alt="" aria-hidden="true">
+                {{ buscandoUbicacion() ? 'Buscando...' : 'Mi ubicación actual' }}
+            </button>
+            <div id="mapa" role="region" aria-label="Mapa de avistamientos"></div>
+        </div>
 
-    <section class="lista">
-        @for (a of lista; track a.idAvistamiento) {
-            <article>
-                <strong>{{ a.nombreComun }}</strong>
-                <span>{{ a.estadoConservacion }}</span>
-                <small>{{ a.latitud }}, {{ a.longitud }}</small>
-            </article>
-        } @empty {
-            <p>{{ idioma.t('mapa.vacio') }}</p>
-        }
-    </section>
+        <aside class="filtros" aria-labelledby="titulo-filtros">
+            <h2 id="titulo-filtros">Filtros de visualización</h2>
+
+            <div class="calor">
+                <div>
+                    <strong>Capa de calor</strong>
+                    <small>Densidad de avistamientos</small>
+                </div>
+                <mat-slide-toggle [checked]="calorActivo()" (change)="cambiarCalor($event.checked)"
+                                  aria-label="Mostrar la capa de calor"></mat-slide-toggle>
+            </div>
+            @if (calorActivo()) {
+                <p class="calor-leyenda">
+                    Más grande y más rojo = más avistamientos en esa zona. Pasa el cursor sobre un círculo para ver cuántos hay.
+                </p>
+                <div class="calor-escala" aria-hidden="true">
+                    <span><i class="calor-escala__pocos"></i>Pocos</span>
+                    <span><i class="calor-escala__medio"></i>Varios</span>
+                    <span><i class="calor-escala__muchos"></i>Muchos</span>
+                </div>
+            }
+
+            <form [formGroup]="filtroForm">
+                <fieldset>
+                    <legend>Estado de conservación</legend>
+                    <label class="opcion">
+                        <input type="radio" formControlName="estado" value="">
+                        <span class="opcion__nombre">Todos los registros</span>
+                        <span class="contador">{{ todos().length }}</span>
+                    </label>
+                    @for (estado of estados(); track estado.nombre) {
+                        <label class="opcion">
+                            <input type="radio" formControlName="estado" [value]="estado.nombre">
+                            <span class="punto" [style.background]="estado.color" aria-hidden="true"></span>
+                            <span class="opcion__nombre">{{ estado.nombre }}</span>
+                            <span class="contador" [style.background]="estado.color">{{ estado.total }}</span>
+                        </label>
+                    }
+                </fieldset>
+            </form>
+
+            <section class="leyenda" aria-labelledby="titulo-leyenda">
+                <h3 id="titulo-leyenda">Leyenda</h3>
+                @for (grupo of leyenda(); track grupo.color) {
+                    <p><span class="punto" [style.background]="grupo.color" aria-hidden="true"></span>{{ grupo.nombre }}<strong>{{ grupo.total }}</strong></p>
+                }
+                <p class="leyenda__total">Total de avistamientos<strong>{{ todos().length }}</strong></p>
+            </section>
+
+            <button type="button" class="boton-secundario" (click)="restablecer()">Restablecer</button>
+        </aside>
+    </div>
 </section>
