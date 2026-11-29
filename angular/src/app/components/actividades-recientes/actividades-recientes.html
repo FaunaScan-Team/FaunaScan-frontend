@@ -1,170 +1,85 @@
-
 <section class="actividades-pagina" aria-labelledby="act-title">
 
   <div class="actividades-encabezado">
     <div>
-      <p class="actividades-rotulo">
-        Comunidad FaunaScan
-      </p>
-
-      <h1 id="act-title">
-        Actividades recientes
-      </h1>
-
+      <p class="actividades-rotulo">Comunidad FaunaScan</p>
+      <h1 id="act-title">Actividad de la comunidad</h1>
       <p class="actividades-subtitulo">
-        Avistamientos registrados recientemente por
-        otros usuarios de la comunidad.
+        Últimos avistamientos validados que registraron otros voluntarios e investigadores.
       </p>
     </div>
-  </div>
-
-  <p class="actividades-aviso-prototipo">
-    Los registros mostrados se consultan desde
-    la API REST de FaunaScan.
-  </p>
-
-  <div class="actividades-acciones">
     <button
       type="button"
       class="actividades-boton actividades-boton--secundario"
       [disabled]="cargando"
       (click)="cargarActividades()">
-      Actualizar actividades
+      Actualizar
     </button>
   </div>
 
+  @if (registros.length > 0) {
+    <div class="feed-filtros" role="group" aria-label="Filtrar por estado de conservación">
+      <button type="button" class="chip" [class.chip--activo]="estadoFiltro === ''" (click)="filtrar('')">
+        Todos ({{ registros.length }})
+      </button>
+      @for (estado of estados; track estado) {
+        <button type="button" class="chip" [class.chip--activo]="estadoFiltro === estado" (click)="filtrar(estado)">
+          {{ estado }}
+        </button>
+      }
+    </div>
+  }
+
   @if (error) {
-    <p class="actividades-aviso-prototipo" role="alert">
-      {{ error }}
-    </p>
+    <p class="actividades-aviso-prototipo" role="alert">{{ error }}</p>
   }
 
   @if (cargando) {
-
-    <div class="actividades-vacio" role="status">
-      Cargando actividades recientes...
-    </div>
-
+    <div class="actividades-vacio" role="status">Cargando actividades recientes...</div>
   } @else if (!error && registros.length === 0) {
-
     <div class="actividades-vacio" role="status">
-      Todavía no hay avistamientos recientes
-      de otros usuarios.
+      Todavía no hay avistamientos recientes de otros usuarios.
     </div>
+  } @else {
+    <div class="feed">
+      @for (av of visibles(); track av.idAvistamiento) {
+        <article class="publicacion">
+          <header class="publicacion__autor">
+            <span class="avatar" aria-hidden="true">{{ iniciales(av) }}</span>
+            <div>
+              <p class="publicacion__nombre">
+                <strong>{{ nombreCompleto(av) }}</strong>
+                <span class="rol">{{ textoRol(av.nombreRol) }}</span>
+              </p>
+              <small>{{ haceCuanto(av.fechaAvistamiento) }}</small>
+            </div>
+          </header>
 
-  } @else if (registros.length > 0) {
+          <p class="publicacion__texto">
+            {{ av.nombreUsuario || 'Un usuario' }} registró un <strong>{{ av.nombreComun }}</strong>
+            en <span class="lugar">{{ av.direccion || 'un lugar sin dirección' }}</span>.
+          </p>
 
-    <div class="actividades-columnas actividades-columnas--actividad">
-
-      <div
-        class="actividades-columna"
-        role="group"
-        aria-label="Actividad de la comunidad">
-
-        @for (av of registros; track av.idAvistamiento) {
-
-          <button
-            type="button"
-            class="actividades-tarjeta actividades-elemento-actividad"
-            [class.actividades-elemento-actividad--seleccionado]="
-              seleccionado?.idAvistamiento === av.idAvistamiento
-            "
-            [attr.aria-pressed]="
-              seleccionado?.idAvistamiento === av.idAvistamiento
-            "
-            (click)="seleccionar(av)">
-
-            <span class="actividades-icono" aria-hidden="true">
-              🐾
+          <div class="publicacion__foto">
+            @if (av.rutaImagen) {
+              <img [src]="av.rutaImagen" [alt]="'Foto de ' + av.nombreComun" loading="lazy">
+            } @else {
+              <div class="publicacion__sin-foto">Sin foto</div>
+            }
+            <span class="estado {{ claseEstado(av.estadoConservacion) }}">
+              {{ av.estadoConservacion || 'Sin categoría' }}
             </span>
-
-            <span class="actividades-contenido">
-
-              <strong>{{ av.nombreComun }}</strong>
-
-              <small>
-                📍 {{ av.direccion || 'Ubicación no disponible' }}
-              </small>
-
-              <small>
-                {{ av.fechaAvistamiento | date:'dd/MM/yyyy HH:mm' }}
-              </small>
-
-              <small>
-                Conservación:
-                {{ av.estadoConservacion || 'No especificado' }}
-              </small>
-
-            </span>
-
-          </button>
-        }
-
-      </div>
-
-      @if (seleccionado; as av) {
-
-        <article class="actividades-tarjeta actividades-panel">
-
-          <h2>🐾 {{ av.nombreComun }}</h2>
-
-          <p>
-            <strong>Registrado por:</strong>
-            {{ nombreCompleto(av) }}
-          </p>
-
-          <p>
-            <strong>Fecha:</strong>
-            {{ av.fechaAvistamiento | date:'dd/MM/yyyy HH:mm' }}
-          </p>
-
-          <p>
-            <strong>Zona:</strong>
-            {{ av.direccion || 'Ubicación no disponible' }}
-          </p>
-
-          <p>
-            <strong>Estado de conservación:</strong>
-            {{ av.estadoConservacion || 'No especificado' }}
-          </p>
-
-          @if (av.latitud !== null && av.longitud !== null) {
-
-            <p>
-              <strong>Coordenadas:</strong>
-              {{ av.latitud }}, {{ av.longitud }}
-            </p>
-
-            <a
-              class="actividades-enlace"
-              [href]="urlMapa(av)"
-              target="_blank"
-              rel="noopener noreferrer">
-              Ver ubicación en OpenStreetMap
-            </a>
-
-          } @else {
-
-            <p class="actividades-texto-secundario">
-              Este registro no incluye coordenadas.
-            </p>
-
-          }
-
-          <div class="actividades-acciones">
-
-            <a
-              [routerLink]="['/avistamientos', av.idAvistamiento]"
-              class="actividades-boton actividades-boton--secundario">
-              Ver avistamiento
-            </a>
-
           </div>
 
+          <footer class="publicacion__pie">
+            <a class="actividades-boton actividades-boton--principal" [routerLink]="['/avistamientos', av.idAvistamiento]">
+              Ver avistamiento
+            </a>
+          </footer>
         </article>
+      } @empty {
+        <div class="actividades-vacio" role="status">No hay avistamientos con ese estado.</div>
       }
-
     </div>
   }
-
 </section>

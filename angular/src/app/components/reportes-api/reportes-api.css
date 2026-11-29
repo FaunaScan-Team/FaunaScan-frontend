@@ -23,5 +23,13 @@
 .fs-reportes__cuadricula { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .fs-reportes__grafico { position: relative; height: 350px; width: 100%; }
 .fs-reportes__estado { font-size: 14px; padding: 10px 0; }
-@media (max-width: 900px) { .fs-reportes__filtros { grid-template-columns: repeat(2,minmax(0,1fr)); } .fs-reportes__cuadricula { grid-template-columns: 1fr; } }
-@media (max-width: 560px) { .fs-reportes { padding: calc(var(--nav-height, 68px) + 30px) 14px 45px; } .fs-reportes__panel { padding: 15px; } .fs-reportes__filtros, .fs-reportes__filtros--cortos, .fs-reportes__estadisticas { grid-template-columns: 1fr; } .fs-reportes__grafico { height: 320px; } }
+.fs-reportes__estadisticas--cuatro { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.fs-tabla-scroll { overflow-x: auto; }
+.fs-tabla { width: 100%; border-collapse: collapse; min-width: 480px; }
+.fs-tabla th, .fs-tabla td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e6eee8; }
+.fs-tabla th { background: #f1f7f3; color: #315d47; font-size: 13px; }
+.fs-tendencia { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; background: #eef2f0; color: #43574c; }
+.fs-tendencia--sube { background: #e7f4ec; color: #195c3a; }
+.fs-tendencia--baja { background: #fdecec; color: #9d2b2b; }
+@media (max-width: 900px) { .fs-reportes__filtros { grid-template-columns: repeat(2,minmax(0,1fr)); } .fs-reportes__cuadricula { grid-template-columns: 1fr; } .fs-reportes__estadisticas--cuatro { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 560px) { .fs-reportes { padding: calc(var(--nav-height, 68px) + 30px) 14px 45px; } .fs-reportes__panel { padding: 15px; } .fs-reportes__filtros, .fs-reportes__filtros--cortos, .fs-reportes__estadisticas, .fs-reportes__estadisticas--cuatro { grid-template-columns: 1fr; } .fs-reportes__grafico { height: 320px; } }

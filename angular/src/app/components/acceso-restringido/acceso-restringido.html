@@ -1,10 +1,13 @@
 <section class="acceso-pagina acceso-contenido-acceso" aria-labelledby="acceso-acceso-title">
-  <div class="acceso-contenido-acceso__icono" aria-hidden="true">🔒</div>
+  <img class="acceso-contenido-acceso__icono" src="assets/images/iconos/acceso-restringido.png" alt="" width="140" height="140">
   <h1 id="acceso-acceso-title">Acceso restringido</h1>
   <h2>Esta sección es exclusiva para investigadores verificados</h2>
-  <p>La validación de avistamientos requiere una credencial institucional verificada.
-     Si eres investigador, verifica tu credencial desde tu perfil.</p>
+  <p>La validación de avistamientos y los reportes son para investigadores con credencial aprobada.
+     Si eres investigador, sube tu credencial y el administrador la revisará.</p>
   <div class="acceso-acciones">
-    <a class="acceso-boton acceso-boton--principal" routerLink="/">Volver al inicio</a>
+    <a class="acceso-boton acceso-boton--principal" [routerLink]="inicio()">Volver al inicio</a>
+    @if (esVoluntario()) {
+      <a class="acceso-boton acceso-boton--secundario" routerLink="/verificacion-investigador">Solicitar ser investigador</a>
+    }
   </div>
 </section>

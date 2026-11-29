@@ -58,6 +58,16 @@ export class MisReportesApiService {
     return this.http.post<EnlaceReporteApi>(`${this.ruta}/compartir-link`, { idReporte });
   }
 
+  // HU-49: ver de nuevo un reporte guardado
+  obtener(idReporte: number): Observable<ReporteDetalleApi> {
+    return this.http.get<ReporteDetalleApi>(`${this.ruta}/${idReporte}`);
+  }
+
+  // HU-49: eliminar un reporte guardado
+  eliminar(idReporte: number): Observable<void> {
+    return this.http.delete<void>(`${this.ruta}/${idReporte}`);
+  }
+
   obtenerCompartido(token: string): Observable<ReporteDetalleApi> {
     return this.http.get<ReporteDetalleApi>(`${this.ruta}/compartido/${encodeURIComponent(token)}`);
   }

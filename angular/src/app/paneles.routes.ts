@@ -21,6 +21,7 @@ export const rutasPaneles: Routes = [
   { path: 'reportes', component: ReportesBiodiversidad, canActivate: [investigadorGuard], title: 'Reportes | FaunaScan Perú' },
 { path: 'tendencias', component: TendenciasBiodiversidad, canActivate: [investigadorGuard], title: 'Tendencias | FaunaScan Perú' },
   { path: 'mis-reportes', component: MisReportes, canActivate: [investigadorGuard], title: 'Mis reportes | FaunaScan Perú' },
+  { path: 'mis-reportes/:id', component: ReporteCompartido, canActivate: [investigadorGuard], title: 'Reporte guardado | FaunaScan Perú' },
   { path: 'reportes/compartido/:token', component: ReporteCompartido, canActivate: [authGuard], title: 'Reporte compartido | FaunaScan Perú' },
   { path: 'mi-contribucion', component: MiContribucion, canActivate: [authGuard], title: 'Mi contribución | FaunaScan Perú' },
 ];

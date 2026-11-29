@@ -8,6 +8,8 @@
 .mrs-acciones { margin: 0 0 18px; }
 .mrs-boton { padding: 11px 16px; border: 1px solid #0c5235; border-radius: 10px; background: #0d5738; color: #fff; cursor: pointer; font: inherit; font-weight: 700; }
 .mrs-boton--secundario { color: #0d5738; background: #fff; }
+.mrs-boton--peligro { color: #9d2222; background: #fff; border-color: #d9a3a3; }
+a.mrs-boton { display: inline-block; text-decoration: none; }
 .mrs-boton--pequeno { font-size: .83rem; padding: 8px 10px; white-space: nowrap; }
 .mrs-boton:hover { filter: brightness(.94); }
 .mrs-boton:focus-visible, .mrs-enlace:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }

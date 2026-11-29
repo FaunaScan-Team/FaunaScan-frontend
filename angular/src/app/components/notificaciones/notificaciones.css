@@ -25,7 +25,7 @@ h3 { font-size: 16px; }
 .notificaciones-vacio a, .notificaciones-enlace, .notificaciones-acciones--pequeno a { color: #0b6541; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .notificaciones-notificacion { display: flex; gap: 16px; align-items: flex-start; }
 .notificaciones-notificacion--sin-leer { border-left: 4px solid #2b9262; }
-.notificaciones-icono { width: 44px; height: 44px; flex: none; border-radius: 14px; display: grid; place-items: center; background: #e9f4ec; font-size: 23px; }
+.notificaciones-icono { width: 44px; height: 44px; flex: none; object-fit: contain; }
 .notificaciones-contenido { min-width: 0; flex: 1; }
 .notificaciones-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .notificaciones-fila + p { margin: 9px 0; }
@@ -44,6 +44,33 @@ h3 { font-size: 16px; }
 .notificaciones-estadistica { padding: 13px; }
 .notificaciones-estadistica strong { font-size: 23px; }
 .notificaciones-notificacion { gap: 9px; }
-.notificaciones-icono { width: 38px; height: 38px; font-size: 20px; }
+.notificaciones-icono { width: 38px; height: 38px; }
 .notificaciones-tarjeta { padding: 15px; }
+}
+
+/* Diseño del centro de notificaciones (C9) */
+.notificaciones-barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; padding: 8px; background: #fff; border: 1px solid #dde8e1; border-radius: 14px; }
+.notificaciones-barra .notificaciones-pestanas { margin: 0; }
+.notificaciones-pestana__total { display: inline-block; min-width: 22px; margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: #e8f0eb; color: #12492f; font-size: 12px; }
+.notificaciones-pestana--active .notificaciones-pestana__total { background: #fff; color: #002D1C; }
+.notificaciones-columnas { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.notificaciones-notificacion--leida { background: #f6f8f7; }
+.notificaciones-titulo { margin: 4px 0 0; font-weight: 700; color: #0f2318; }
+.notificaciones-etiqueta--criticas { background: #fde8e6; color: #991b1b; }
+.notificaciones-etiqueta--sistema { background: #e8eef5; color: #05366A; }
+.notificaciones-etiqueta--alertas { background: #d4edda; color: #1a5c35; }
+.notificaciones-punto { width: 10px; height: 10px; margin-left: auto; border-radius: 50%; background: #05366A; }
+.notificaciones-leida { margin-left: auto; color: #7a9487; }
+.notificaciones-boton--principal { background: #002D1C; color: #fff; }
+.notificaciones-boton--gris { background: #f0f5f1; color: #12492f; }
+.notificaciones-resumen-panel { display: grid; gap: 14px; padding: 20px; background: #fff; border: 1px solid #dde8e1; border-radius: 16px; }
+.notificaciones-resumen-panel h2 { margin: 0; font-size: 18px; }
+.notificaciones-resumen-panel .notificaciones-resumen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+.notificaciones-resumen-panel .notificaciones-estadistica { display: grid; gap: 4px; padding: 12px; border-radius: 10px; background: #f6f8f7; }
+.notificaciones-resumen-panel .notificaciones-estadistica span { font-size: 12px; color: #4a6357; }
+.notificaciones-resumen-panel .notificaciones-estadistica strong { font-size: 26px; color: #05366A; }
+.notificaciones-estadistica--roja strong { color: #c62828 !important; }
+.notificaciones-al-dia { margin: 0; color: #4a6357; font-size: 13px; }
+@media (max-width: 900px) {
+  .notificaciones-columnas { grid-template-columns: 1fr; }
 }

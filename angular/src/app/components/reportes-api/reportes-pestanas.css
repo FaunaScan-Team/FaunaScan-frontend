@@ -1,0 +1,12 @@
+:host { display: block; }
+.pestanas {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px;
+  border-bottom: 1px solid #dde8e1;
+}
+.pestanas a {
+  padding: 10px 16px; border-bottom: 3px solid transparent; margin-bottom: -1px;
+  color: #4a6357; font-size: 14px; font-weight: 600; text-decoration: none;
+}
+.pestanas a:hover { color: #002d1c; }
+.pestanas a:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.pestanas .pestanas__activa { color: #002d1c; border-bottom-color: #002d1c; }

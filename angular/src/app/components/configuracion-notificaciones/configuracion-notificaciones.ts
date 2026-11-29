@@ -3,7 +3,6 @@ import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../../servicios/auth.service';
-import { SesionConsultaService } from '../../servicios/sesion-consulta.service';
 import {
   PreferenciasApi,
   PreferenciasApiService
@@ -29,9 +28,7 @@ export class ConfiguracionNotificaciones implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly preferenciasApi = inject(PreferenciasApiService);
   private readonly cdr = inject(ChangeDetectorRef);
-  private readonly sesionService = inject(SesionConsultaService);
 
-  email = this.sesionService.usuarioActual()?.email ?? '';
 
   borrador: PreferenciasApi = {
     criticas: true,
@@ -47,19 +44,19 @@ export class ConfiguracionNotificaciones implements OnInit {
   readonly opciones: OpcionPreferencia[] = [
     {
       clave: 'criticas',
-      icono: '🚨',
+      icono: 'assets/images/iconos/notif-critica.png',
       titulo: 'Alertas críticas',
       descripcion: 'Avisos relacionados con especies vulnerables y eventos críticos.'
     },
     {
       clave: 'sistema',
-      icono: '⚙️',
+      icono: 'assets/images/iconos/notif-sistema.png',
       titulo: 'Notificaciones del sistema',
       descripcion: 'Actualizaciones, cambios y mantenimiento de FaunaScan.'
     },
     {
       clave: 'alertas',
-      icono: '🔔',
+      icono: 'assets/images/iconos/notif-recordatorio.png',
       titulo: 'Alertas y recordatorios',
       descripcion: 'Novedades y recordatorios relacionados con tu participación.'
     }
@@ -87,9 +84,9 @@ cargarPreferencias(): void {
   this.preferenciasApi.obtener(idUsuario).subscribe({
     next: (preferencias) => {
       this.borrador = {
-        criticas: preferencias.criticas ?? true,
-        sistema: preferencias.sistema ?? true,
-        alertas: preferencias.alertas ?? true
+        criticas: preferencias.criticas !== false,
+        sistema: preferencias.sistema !== false,
+        alertas: preferencias.alertas !== false
       };
 
       this.cargando = false;
@@ -145,9 +142,9 @@ guardar(evento: Event): void {
   this.preferenciasApi.guardar(idUsuario, this.borrador).subscribe({
     next: (preferencias) => {
       this.borrador = {
-        criticas: preferencias.criticas ?? true,
-        sistema: preferencias.sistema ?? true,
-        alertas: preferencias.alertas ?? true
+        criticas: preferencias.criticas !== false,
+        sistema: preferencias.sistema !== false,
+        alertas: preferencias.alertas !== false
       };
 
       this.guardando = false;

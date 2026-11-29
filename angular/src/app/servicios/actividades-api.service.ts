@@ -14,6 +14,9 @@ export interface ActividadRecienteApi {
   latitud: number | null;
   longitud: number | null;
   fechaAvistamiento: string;
+  // Rol de quien registró y foto principal del avistamiento (HU-21)
+  nombreRol: string | null;
+  rutaImagen: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
