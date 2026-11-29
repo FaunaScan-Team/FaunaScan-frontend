@@ -1,26 +1,14 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Clima } from '../../models/avistamiento';
 import { AvistamientoDTO } from '../../models/avistamiento-dto';
 import { AvistamientoService } from '../../servicios/avistamiento.service';
-import { ClimaService } from '../../servicios/clima.service';
 import { AdjuntarFoto } from '../adjuntar-foto/adjuntar-foto';
 
 interface OpcionClima {
   valor: Clima;
   icono: string;
-}
-
-/** Traduce el weather_code de Open-Meteo (códigos WMO) a las opciones de clima del formulario. */
-function climaDesdeCodigo(codigo: number, temperatura: number): Clima {
-  if (codigo >= 95) return 'Tormenta';
-  if ((codigo >= 71 && codigo <= 77) || codigo === 85 || codigo === 86) return 'Frío intenso';
-  if ((codigo >= 51 && codigo <= 67) || (codigo >= 80 && codigo <= 82)) return 'Lluvioso';
-  if (codigo === 3 || codigo === 45 || codigo === 48) return 'Nublado';
-  if (codigo === 1 || codigo === 2) return 'Parcial nublado';
-  return temperatura >= 30 ? 'Caluroso' : 'Soleado';
 }
 
 @Component({
@@ -34,17 +22,16 @@ export class Observaciones implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly ruta = inject(ActivatedRoute);
   private readonly avistamientoService = inject(AvistamientoService);
-  private readonly climaService = inject(ClimaService);
 
   protected readonly climas: readonly OpcionClima[] = [
-    { valor: 'Soleado', icono: '☀️' },
-    { valor: 'Parcial nublado', icono: '🌤️' },
-    { valor: 'Lluvioso', icono: '🌧️' },
-    { valor: 'Nublado', icono: '☁️' },
-    { valor: 'Ventoso', icono: '🌬️' },
-    { valor: 'Tormenta', icono: '⛈️' },
-    { valor: 'Frío intenso', icono: '❄️' },
-    { valor: 'Caluroso', icono: '🌡️' },
+    { valor: 'Soleado', icono: 'assets/images/iconos/clima-soleado.png' },
+    { valor: 'Parcial nublado', icono: 'assets/images/iconos/clima-parcial.png' },
+    { valor: 'Lluvioso', icono: 'assets/images/iconos/clima-lluvioso.png' },
+    { valor: 'Nublado', icono: 'assets/images/iconos/clima-nublado.png' },
+    { valor: 'Ventoso', icono: 'assets/images/iconos/clima-ventoso.png' },
+    { valor: 'Tormenta', icono: 'assets/images/iconos/clima-tormenta.png' },
+    { valor: 'Frío intenso', icono: 'assets/images/iconos/clima-frio.png' },
+    { valor: 'Caluroso', icono: 'assets/images/iconos/clima-caluroso.png' },
   ];
 
   protected readonly formulario = this.fb.group({
@@ -56,34 +43,33 @@ export class Observaciones implements OnInit, OnDestroy {
   });
 
   protected readonly etiquetas = signal<string[]>([]);
-  protected readonly valores = toSignal(this.formulario.valueChanges, {
-    initialValue: this.formulario.getRawValue(),
-  });
-  protected readonly iconoClima = computed(
-    () => this.climas.find((clima) => clima.valor === this.valores().clima)?.icono ?? '',
-  );
+  // Valores actuales del formulario (para el resumen de la derecha)
+  protected valores() {
+    return this.formulario.getRawValue();
+  }
+
+  protected iconoClima(): string {
+    const opcion = this.climas.find((clima) => clima.valor === this.valores().clima);
+    return opcion ? opcion.icono : '';
+  }
 
   // Avistamiento al que pertenecen las observaciones: /observaciones?id=ID
   protected readonly idAvistamiento = signal(0);
   protected readonly avistamiento = signal<AvistamientoDTO | null>(null);
-  private latitud: number | null = null;
-  private longitud: number | null = null;
 
   protected readonly errorApi = signal('');
   protected readonly guardando = signal(false);
   protected readonly guardado = signal(false);
 
-  // Open-Meteo (API externa)
-  protected readonly consultandoClima = signal(false);
-  protected readonly mensajeClima = signal('');
-
-  // Dictado por voz (Web Speech API)
+  // HU-55: dictado por voz con el reconocimiento de voz del navegador (Chrome y Edge)
   private reconocimiento: any = null;
   protected readonly dictadoDisponible = signal(false);
   protected readonly escuchando = signal(false);
+  protected readonly mensajeDictado = signal('');
   private temporizador?: ReturnType<typeof setTimeout>;
 
   ngOnInit(): void {
+    // El navegador trae el reconocimiento de voz como SpeechRecognition (o webkitSpeechRecognition en Chrome)
     const ventana = window as any;
     const Reconocimiento = ventana.SpeechRecognition || ventana.webkitSpeechRecognition;
     if (Reconocimiento) {
@@ -91,9 +77,21 @@ export class Observaciones implements OnInit, OnDestroy {
       this.reconocimiento.lang = 'es-PE';
       this.reconocimiento.interimResults = false;
       this.reconocimiento.continuous = false;
+      // Cuando termina de escuchar, el texto reconocido se agrega al campo de notas
       this.reconocimiento.onresult = (evento: any) => this.agregarDictado(evento.results[0][0].transcript);
       this.reconocimiento.onend = () => this.escuchando.set(false);
-      this.reconocimiento.onerror = () => this.escuchando.set(false);
+      this.reconocimiento.onerror = (evento: any) => {
+        this.escuchando.set(false);
+        // 'not-allowed': el navegador bloquea el micrófono (página sin HTTPS o sin permiso del usuario)
+        if (evento.error === 'not-allowed') {
+          this.mensajeDictado.set('El micrófono está bloqueado: el navegador solo lo permite en HTTPS y con tu permiso. Escribe las notas a mano.');
+        } else if (evento.error === 'network') {
+          // 'network': el navegador no tiene el servicio de voz (por ejemplo, Brave lo bloquea)
+          this.mensajeDictado.set('Este navegador no tiene el servicio de dictado. Usa Chrome o Edge, o escribe las notas a mano.');
+        } else {
+          this.mensajeDictado.set('No se pudo reconocer la voz. Inténtalo de nuevo o escribe las notas a mano.');
+        }
+      };
       this.dictadoDisponible.set(true);
     }
 
@@ -106,23 +104,17 @@ export class Observaciones implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     clearTimeout(this.temporizador);
-    this.reconocimiento?.abort();
+    if (this.reconocimiento) {
+      this.reconocimiento.abort();
+    }
   }
 
   private cargarAvistamiento(id: number): void {
     this.avistamientoService.listId(id).subscribe({
       next: (data) => {
         this.avistamiento.set(data);
-        this.formulario.patchValue({ notas: data.observaciones ?? '' });
-        this.leerCondiciones(data.condicionesEntorno ?? '');
-        if (data.idUbicacion) {
-          this.avistamientoService.listUbicacion(data.idUbicacion).subscribe({
-            next: (u) => {
-              this.latitud = Number(u.latitud);
-              this.longitud = Number(u.longitud);
-            },
-          });
-        }
+        this.formulario.patchValue({ notas: data.observaciones ? data.observaciones : '' });
+        this.leerCondiciones(data.condicionesEntorno ? data.condicionesEntorno : '');
       },
       error: () => this.errorApi.set('No se encontró el avistamiento o no tienes permiso para verlo.'),
     });
@@ -144,10 +136,15 @@ export class Observaciones implements OnInit, OnDestroy {
   }
 
   private leerCondiciones(texto: string): void {
-    const valor = (clave: string) => texto.match(new RegExp(clave + ':\\s*([^·]+)'))?.[1].trim() ?? null;
+    // El texto guardado es "Clima: Soleado · Temperatura: 18 · ..."; se busca cada clave
+    const valor = (clave: string): string | null => {
+      const encontrado = texto.match(new RegExp(clave + ':\\s*([^·]+)'));
+      return encontrado ? encontrado[1].trim() : null;
+    };
     const clima = valor('Clima');
     const numero = (clave: string) => {
-      const n = parseFloat(valor(clave) ?? '');
+      const texto = valor(clave);
+      const n = parseFloat(texto ? texto : '');
       return isNaN(n) ? null : n;
     };
     this.formulario.patchValue({
@@ -160,38 +157,14 @@ export class Observaciones implements OnInit, OnDestroy {
     this.etiquetas.set(etiquetas ? etiquetas.split(',').map((e) => e.trim()).filter((e) => e) : []);
   }
 
-  /** Botón "Completar clima": consulta Open-Meteo con la ubicación del avistamiento. */
-  protected completarClima(): void {
-    if (this.latitud == null || this.longitud == null) {
-      this.mensajeClima.set('El avistamiento no tiene latitud y longitud para consultar el clima.');
-      return;
-    }
-    this.consultandoClima.set(true);
-    this.mensajeClima.set('');
-    this.climaService.actual(this.latitud, this.longitud).subscribe({
-      next: (c) => {
-        this.formulario.patchValue({
-          clima: climaDesdeCodigo(c.codigo, c.temperatura),
-          temperatura: c.temperatura,
-          humedad: c.humedad,
-        });
-        this.formulario.markAsDirty();
-        this.mensajeClima.set('Clima completado con Open-Meteo para la ubicación del avistamiento.');
-        this.consultandoClima.set(false);
-      },
-      error: () => {
-        this.mensajeClima.set('No se pudo consultar el clima. Complétalo manualmente.');
-        this.consultandoClima.set(false);
-      },
-    });
-  }
-
+  // HU-55: botón "Dictar por voz" (si ya está escuchando, lo detiene)
   protected alternarDictado(): void {
     if (!this.reconocimiento) return;
     if (this.escuchando()) {
       this.reconocimiento.stop();
       return;
     }
+    this.mensajeDictado.set('');
     this.escuchando.set(true);
     this.reconocimiento.start();
   }

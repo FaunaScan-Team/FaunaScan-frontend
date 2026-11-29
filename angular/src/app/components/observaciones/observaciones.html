@@ -22,13 +22,7 @@
     <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate class="observaciones__form">
       <div class="card" role="group" aria-labelledby="titulo-entorno">
         <h2 class="card__title" id="titulo-entorno">Condiciones del entorno</h2>
-        <button type="button" class="btn btn-outline" (click)="completarClima()"
-          [disabled]="consultandoClima() || !idAvistamiento()">
-          {{ consultandoClima() ? 'Consultando Open-Meteo…' : '🌦️ Completar clima' }}
-        </button>
-        @if (mensajeClima()) {
-          <p class="texto-suave" role="status">{{ mensajeClima() }}</p>
-        }
+        <p class="texto-suave">Elige cómo estaba el clima cuando viste al animal.</p>
         <div class="climas" role="radiogroup" aria-label="Clima">
           @for (clima of climas; track clima.valor) {
             <button
@@ -39,7 +33,7 @@
               [attr.aria-checked]="valores().clima === clima.valor"
               (click)="elegirClima(clima.valor)"
             >
-              <span aria-hidden="true">{{ clima.icono }}</span>{{ clima.valor }}
+              <img [src]="clima.icono" alt="" width="40" height="40" />{{ clima.valor }}
             </button>
           }
         </div>
@@ -76,14 +70,17 @@
           @if (dictadoDisponible()) {
             <button type="button" class="btn btn-outline" (click)="alternarDictado()"
               [attr.aria-pressed]="escuchando()">
-              {{ escuchando() ? '⏹️ Detener dictado' : '🎤 Dictar por voz' }}
+              {{ escuchando() ? 'Detener dictado' : 'Dictar por voz' }}
             </button>
           } @else {
             <p class="texto-suave">Tu navegador no permite el dictado por voz. Usa Chrome o Edge para dictar las notas.</p>
           }
+          @if (mensajeDictado()) {
+            <p class="error" role="alert">{{ mensajeDictado() }}</p>
+          }
           <textarea id="notas" class="input" rows="4" maxlength="500" formControlName="notas"
             placeholder="Describe el comportamiento observado…"></textarea>
-          <p class="contador">{{ valores().notas?.length ?? 0 }} / 500 caracteres</p>
+          <p class="contador">{{ valores().notas ? valores().notas!.length : 0 }} / 500 caracteres</p>
         </div>
         <div class="campo">
           <label for="etiqueta">Etiquetas (presiona Enter para agregar)</label>
@@ -102,7 +99,7 @@
         </button>
       </div>
       @if (idAvistamiento()) {
-        <!-- SA-03 (HU-10): fotos con Cloudinary -->
+        <!-- HU-10: fotos con Cloudinary -->
         <app-adjuntar-foto [idAvistamiento]="idAvistamiento()" />
       }
     </form>
@@ -110,9 +107,9 @@
     <aside class="card resumen" aria-label="Resumen del registro">
       <h2 class="card__title">Resumen del registro</h2>
       <dl>
-        <div class="resumen__fila"><dt>Especie</dt><dd>{{ avistamiento()?.nombreEspecie || '—' }}</dd></div>
-        <div class="resumen__fila"><dt>Individuos</dt><dd>{{ valores().individuos ?? '—' }}</dd></div>
-        <div class="resumen__fila"><dt>Clima</dt><dd>{{ valores().clima ? iconoClima() + ' ' + valores().clima : '—' }}</dd></div>
+        <div class="resumen__fila"><dt>Especie</dt><dd>{{ avistamiento() ? avistamiento()!.nombreEspecie : '—' }}</dd></div>
+        <div class="resumen__fila"><dt>Individuos</dt><dd>{{ valores().individuos !== null ? valores().individuos : '—' }}</dd></div>
+        <div class="resumen__fila"><dt>Clima</dt><dd>@if (valores().clima) {<img class="resumen__clima" [src]="iconoClima()" alt="" width="24" height="24" /> {{ valores().clima }}} @else {—}</dd></div>
         <div class="resumen__fila"><dt>Temperatura</dt><dd>{{ valores().temperatura != null ? valores().temperatura + ' °C' : '—' }}</dd></div>
         <div class="resumen__fila"><dt>Humedad</dt><dd>{{ valores().humedad != null ? valores().humedad + ' %' : '—' }}</dd></div>
         <div class="resumen__fila"><dt>Notas</dt><dd>{{ valores().notas ? 'Completadas' : '—' }}</dd></div>
