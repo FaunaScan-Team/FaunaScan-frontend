@@ -61,7 +61,13 @@ export class Registro {
       next: data => {
         console.log('Usuario registrado:', data);
         this.cargando.set(false);
-        this.snackBar.open('Cuenta creada. Ahora inicia sesión.', 'Cerrar', {duration: 4000});
+        // HU-50: el investigador empieza como voluntario hasta que el administrador apruebe su credencial
+        if (this.registroForm.value.idRol === this.rolInvestigador) {
+          this.snackBar.open('Cuenta creada. Inicia sesión y sube tu credencial en Mi perfil: el administrador aprobará tu rol de investigador.',
+            'Cerrar', {duration: 8000});
+        } else {
+          this.snackBar.open('Cuenta creada. Ahora inicia sesión.', 'Cerrar', {duration: 4000});
+        }
         this.router.navigate(['/login']);
       },
       error: err => {

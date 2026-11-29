@@ -15,4 +15,8 @@ export class AvistamientoDTO {
   idInvestigadorValidador: number = 0;
   sincronizadoLocal: boolean = false;
   fechaRegistro: string = '';
+  // Solo lectura: el backend los llena al responder (HU-24, HU-50, HU-52)
+  nombreCientifico: string = '';
+  direccion: string = '';
+  rutaImagen: string = '';
 }

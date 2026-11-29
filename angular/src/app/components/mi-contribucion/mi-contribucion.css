@@ -85,7 +85,15 @@
 .fs-insignia--bloqueada { opacity: .45; }
 .fs-insignia small { display: block; font-size: 12px; color: #5b6b63; }
 .fs-muestras { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-.fs-muestra-card { background: #f5f7f6; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 8px; color: inherit; }
+.fs-muestra-card { background: #f5f7f6; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; color: inherit; text-decoration: none; }
 .fs-muestra-card:hover { background: #eef3f0; }
+/* Foto del avistamiento con la etiqueta de estado encima, como en el Figma */
+.fs-muestra-card__foto { position: relative; display: block; height: 140px; background: #dde8e1; }
+.fs-muestra-card__foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fs-muestra-card__estado { position: absolute; top: 10px; right: 10px; }
+.fs-muestra-card__texto { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 16px; }
+.fs-muestra-card em { font-size: 12px; color: #5b6b63; }
 .fs-muestra-card strong { font-family: var(--font-heading); font-size: 17px; }
 .fs-muestra-card small { font-size: 12px; color: #5b6b63; }
+.fs-merito__icono { width: 48px; height: 48px; object-fit: contain; }
+.fs-insignia__icono { width: 44px; height: 44px; object-fit: contain; flex: none; }

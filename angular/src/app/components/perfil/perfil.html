@@ -108,16 +108,64 @@
           </mat-card>
         }
 
+        @if (esVoluntario()) {
+          <mat-card>
+            <mat-card-title class="perfil-info__titulo">¿Eres investigador?</mat-card-title>
+            <mat-card-content>
+              <p class="perfil-texto">Sube tu credencial institucional. El administrador la revisará y, si la aprueba,
+                 tu cuenta pasará a investigador para que puedas validar avistamientos.</p>
+              <a mat-stroked-button routerLink="/verificacion-investigador">Solicitar ser investigador</a>
+            </mat-card-content>
+          </mat-card>
+        }
+
+        @if (!esAdmin()) {
+          <mat-card>
+            <mat-card-title class="perfil-info__titulo">Logros obtenidos</mat-card-title>
+            <mat-card-content>
+              <div class="perfil-insignias">
+                @for (logro of logros(); track logro.titulo) {
+                  <div class="perfil-insignia" [class.perfil-insignia--bloqueada]="!logro.alcanzado">
+                    <img [src]="logro.icono" alt="" width="48" height="48" />
+                    <div><strong>{{ logro.titulo }}</strong><small>{{ logro.detalle }}</small></div>
+                  </div>
+                }
+              </div>
+            </mat-card-content>
+          </mat-card>
+        }
+
         <mat-card>
-          <mat-card-title class="perfil-info__titulo">Logros obtenidos</mat-card-title>
+          <mat-card-title class="perfil-info__titulo">Seguridad</mat-card-title>
           <mat-card-content>
-            <div class="achievements-list">
-              @for (logro of logros(); track logro) {
-                <span class="badge badge-green">{{ logro }}</span>
-              }
-            </div>
-            @if ((progreso()?.totalAvistamientos ?? 0) < 5) {
-              <p class="perfil-texto">Registra 5 avistamientos para desbloquear la primera insignia.</p>
+            @if (!mostrarContrasena()) {
+              <p class="perfil-texto">Puedes cambiar tu contraseña cuando quieras.</p>
+              <button mat-stroked-button type="button" (click)="mostrarContrasena.set(true)">Cambiar contraseña</button>
+            } @else {
+              <form [formGroup]="contrasenaForm" (ngSubmit)="cambiarContrasena()" class="perfil-contrasena">
+                <mat-form-field appearance="fill">
+                  <mat-label>Contraseña actual</mat-label>
+                  <input matInput type="password" formControlName="contrasenaActual" autocomplete="current-password" />
+                  <mat-hint>Si entraste con una contraseña temporal, escríbela aquí.</mat-hint>
+                  <mat-error>Ingresa tu contraseña actual</mat-error>
+                </mat-form-field>
+                <mat-form-field appearance="fill">
+                  <mat-label>Contraseña nueva</mat-label>
+                  <input matInput type="password" formControlName="contrasenaNueva" autocomplete="new-password" />
+                  <mat-error>Mínimo 8 caracteres</mat-error>
+                </mat-form-field>
+                <mat-form-field appearance="fill">
+                  <mat-label>Repite la contraseña nueva</mat-label>
+                  <input matInput type="password" formControlName="confirmar" autocomplete="new-password" />
+                  <mat-error>Repite la contraseña nueva</mat-error>
+                </mat-form-field>
+                <div class="perfil-contrasena__acciones">
+                  <button mat-flat-button type="submit" [disabled]="cambiandoContrasena()">
+                    {{ cambiandoContrasena() ? 'Guardando…' : 'Guardar contraseña' }}
+                  </button>
+                  <button mat-stroked-button type="button" (click)="mostrarContrasena.set(false)">Cancelar</button>
+                </div>
+              </form>
             }
           </mat-card-content>
         </mat-card>

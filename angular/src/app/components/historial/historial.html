@@ -8,6 +8,21 @@
     <a mat-flat-button routerLink="/registrar">Nuevo avistamiento</a>
   </div>
 
+  <div class="resumen">
+    <article>
+      <span>Avistamientos registrados</span>
+      <strong>{{ progreso().totalAvistamientos }}</strong>
+    </article>
+    <article>
+      <span>Especies únicas</span>
+      <strong>{{ progreso().especiesRegistradas }}</strong>
+    </article>
+    <article>
+      <span>Zonas visitadas</span>
+      <strong>{{ progreso().zonasVisitadas }}</strong>
+    </article>
+  </div>
+
   <form [formGroup]="filtrosForm" class="filtros" (ngSubmit)="buscar()">
     <mat-form-field appearance="fill">
       <mat-label>Especie</mat-label>
@@ -31,7 +46,7 @@
 
     <mat-form-field appearance="fill">
       <mat-label>Desde</mat-label>
-      <input matInput [matDatepicker]="pickerDesde" formControlName="desde" />
+      <input matInput [matDatepicker]="pickerDesde" [max]="hoy" formControlName="desde" />
       <mat-hint>DD/MM/YYYY</mat-hint>
       <mat-datepicker-toggle matSuffix [for]="pickerDesde"></mat-datepicker-toggle>
       <mat-datepicker #pickerDesde></mat-datepicker>
@@ -39,7 +54,7 @@
 
     <mat-form-field appearance="fill">
       <mat-label>Hasta</mat-label>
-      <input matInput [matDatepicker]="pickerHasta" formControlName="hasta" />
+      <input matInput [matDatepicker]="pickerHasta" [max]="hoy" formControlName="hasta" />
       <mat-hint>DD/MM/YYYY</mat-hint>
       <mat-datepicker-toggle matSuffix [for]="pickerHasta"></mat-datepicker-toggle>
       <mat-datepicker #pickerHasta></mat-datepicker>
@@ -71,7 +86,19 @@
 
       <ng-container matColumnDef="nombreEspecie">
         <th mat-header-cell *matHeaderCellDef mat-sort-header> Especie </th>
-        <td mat-cell *matCellDef="let av"> {{ av.nombreEspecie }} </td>
+        <td mat-cell *matCellDef="let av">
+          <div class="especie">
+            @if (av.rutaImagen) {
+              <img [src]="av.rutaImagen" [alt]="'Foto de ' + av.nombreEspecie" loading="lazy">
+            } @else {
+              <span class="especie__sin-foto" aria-hidden="true"></span>
+            }
+            <span>
+              <strong>{{ av.nombreEspecie }}</strong>
+              <em>{{ av.nombreCientifico }}</em>
+            </span>
+          </div>
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="fechaAvistamiento">
@@ -79,16 +106,21 @@
         <td mat-cell *matCellDef="let av"> {{ av.fechaAvistamiento | date:'dd/MM/yyyy HH:mm' }} </td>
       </ng-container>
 
+      <ng-container matColumnDef="direccion">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Lugar </th>
+        <td mat-cell *matCellDef="let av"> {{ av.direccion || 'Sin dirección' }} </td>
+      </ng-container>
+
       <ng-container matColumnDef="estadoValidacion">
         <th mat-header-cell *matHeaderCellDef mat-sort-header> Estado </th>
         <td mat-cell *matCellDef="let av">
-          <span class="estado" [attr.data-estado]="av.estadoValidacion">{{ av.estadoValidacion }}</span>
+          <span class="estado" [attr.data-estado]="av.estadoValidacion">{{ textoEstado(av.estadoValidacion) }}</span>
         </td>
       </ng-container>
 
       <ng-container matColumnDef="detalle">
         <th mat-header-cell *matHeaderCellDef><span class="oculto">Detalle</span></th>
-        <td mat-cell *matCellDef="let av"><a [routerLink]="['/avistamientos', av.idAvistamiento]">Ver detalle</a></td>
+        <td mat-cell *matCellDef="let av"><a class="boton-detalle" [routerLink]="['/avistamientos', av.idAvistamiento]">Ver detalle</a></td>
       </ng-container>
 
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
@@ -116,9 +148,10 @@
   @if (esInvestigador()) {
     <section class="tarjeta">
       <h2>Compartidos conmigo</h2>
-      @for (c of compartidos; track c.idCompartido) {
+      @for (c of compartidos(); track c.idCompartido) {
         <p class="fila">
-          {{ c.mensaje || 'Sin mensaje' }} · {{ c.fechaCompartido | date:'dd/MM/yyyy' }}
+          <strong>{{ c.nombreInvestigadorOrigen }}</strong> te compartió {{ c.nombreEspecie }}
+          · "{{ c.mensaje || 'Sin mensaje' }}" · {{ c.fechaCompartido | date:'dd/MM/yyyy' }}
           <a [routerLink]="['/avistamientos', c.idAvistamiento]">Ver avistamiento</a>
         </p>
       } @empty {
@@ -128,9 +161,10 @@
 
     <section class="tarjeta">
       <h2>Compartidos por mí</h2>
-      @for (c of compartidosEnviados; track c.idCompartido) {
+      @for (c of compartidosEnviados(); track c.idCompartido) {
         <p class="fila">
-          {{ c.mensaje || 'Sin mensaje' }} · {{ c.fechaCompartido | date:'dd/MM/yyyy' }}
+          {{ c.nombreEspecie }} para <strong>{{ c.nombreInvestigadorDestino }}</strong>
+          · "{{ c.mensaje || 'Sin mensaje' }}" · {{ c.fechaCompartido | date:'dd/MM/yyyy' }}
           <a [routerLink]="['/avistamientos', c.idAvistamiento]">Ver avistamiento</a>
         </p>
       } @empty {

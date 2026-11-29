@@ -4,7 +4,7 @@
       <h1 id="fs-voluntario-title">¡Hola de nuevo, {{ dashboard().nombre || 'voluntario' }}!</h1>
       <p class="fs-hero__meta">
         <span class="fs-sello fs-sello--naranja">Voluntario activo</span>
-        <span>📅 {{ hoy | date:'dd/MM/yyyy' }}</span>
+        <span>{{ hoy | date:'dd/MM/yyyy' }}</span>
       </p>
     </div>
   </header>
@@ -27,7 +27,7 @@
     <article class="fs-kpi">
       <div class="fs-kpi__cabecera">
         <span class="fs-kpi__titulo">Especies identificadas</span>
-        <span class="fs-kpi__icono fs-kpi__icono--naranja" aria-hidden="true">🐾</span>
+        <span class="fs-kpi__icono fs-kpi__icono--naranja" aria-hidden="true">✓</span>
       </div>
       <div class="fs-kpi__valor"><strong>{{ dashboard().progreso.especiesRegistradas }}</strong><span class="fs-sello fs-sello--naranja fs-sello--sin-punto">Especies únicas</span></div>
     </article>

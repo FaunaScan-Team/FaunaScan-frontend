@@ -1,5 +1,5 @@
 import {DatePipe} from '@angular/common';
-import {Component, computed, inject, signal} from '@angular/core';
+import {Component, inject, signal} from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {DashboardVoluntario} from '../../models/dashboard-voluntario';
 import {PanelesService} from '../../servicios/paneles.service';
@@ -26,7 +26,9 @@ export class PanelVoluntario {
   authService: AuthService = inject(AuthService);
 
   // Hasta 3 guías en el panel, como en el diseño
-  guias = computed(() => this.dashboard().guias.slice(0, 3));
+  guias() {
+    return this.dashboard().guias.slice(0, 3);
+  }
 
   claseConservacion(estado: string): string {
     const texto = (estado || '').toLowerCase();

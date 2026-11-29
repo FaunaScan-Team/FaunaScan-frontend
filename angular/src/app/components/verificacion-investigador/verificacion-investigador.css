@@ -49,3 +49,9 @@ a{color:inherit;text-decoration:none;}button{font-family:inherit;cursor:pointer;
 .credencial-info__sub{font-size:var(--text-xs);color:var(--color-text-muted);margin-top:var(--space-1);}
 
 @media(max-width:1023px){.auth-split{grid-template-columns:1fr;}.auth-split__left{display:none;}}
+
+.selector{position:relative;display:flex;justify-content:center;align-items:center;padding:var(--space-6);border:2px dashed var(--color-border);border-radius:var(--radius-md);color:var(--color-primary);font-weight:var(--font-semibold);cursor:pointer;text-align:center;word-break:break-all;}
+.selector:hover{border-color:var(--color-green-mid);background:var(--color-green-soft);}
+.selector input{position:absolute;width:1px;height:1px;opacity:0;}
+.selector:focus-within{outline:2px solid var(--color-accent);outline-offset:2px;}
+.error-archivo{color:var(--color-red);font-size:var(--text-sm);}

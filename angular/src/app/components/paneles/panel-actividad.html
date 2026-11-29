@@ -9,7 +9,7 @@
         <div class="fs-grow">
           <strong>{{ av.nombreUsuario }} {{ av.apellidoUsuario }}</strong>
           <p>Registró {{ av.nombreComun }}</p>
-          <small>📍 {{ av.direccion || 'Sin zona' }} · {{ av.fechaAvistamiento | date:'dd/MM/yyyy HH:mm' }}</small>
+          <small>{{ av.direccion || 'Sin zona' }} · {{ av.fechaAvistamiento | date:'dd/MM/yyyy HH:mm' }}</small>
         </div>
       </a>
     }

@@ -15,7 +15,7 @@
           <span class="sello" [attr.data-estado]="av.estadoValidacion">{{ etiquetaEstado(av.estadoValidacion) }}</span>
         </div>
         @if (av.fechaValidacion) {
-          <p class="chip-fecha">📅 Validación: {{ av.fechaValidacion | date:'dd/MM/yyyy HH:mm' }}</p>
+          <p class="chip-fecha">Validación: {{ av.fechaValidacion | date:'dd/MM/yyyy HH:mm' }}</p>
         }
       </div>
       <div class="botones">
@@ -28,8 +28,8 @@
         }
         @if (esDueno()) {
           <button type="button" class="boton boton--gris" [disabled]="!puedeEditar()" (click)="editar()"
-                  [title]="puedeEditar() ? 'Editar el registro' : 'El registro ya fue revisado por un investigador'">✎ Editar</button>
-          <button type="button" class="boton boton--gris" (click)="confirmandoEliminar.set(true)">🗑 Eliminar</button>
+                  [title]="puedeEditar() ? 'Editar el registro' : 'El registro ya fue revisado por un investigador'">Editar</button>
+          <button type="button" class="boton boton--gris" (click)="confirmandoEliminar.set(true)">Eliminar</button>
         }
       </div>
     </header>
@@ -38,7 +38,7 @@
       <div class="columna">
         <article class="tarjeta">
           <div class="tarjeta__titulo">
-            <h2>📷 Evidencia fotográfica principal</h2>
+            <h2>Evidencia fotográfica principal</h2>
             <span class="mono pildora">{{ imagenes().length }} foto(s)</span>
           </div>
           <div class="foto-principal">
@@ -81,9 +81,13 @@
             <h2>Compartir con un colega investigador</h2>
             <form [formGroup]="compartirForm" class="compartir" (ngSubmit)="compartir()">
               <mat-form-field appearance="fill">
-                <mat-label>ID del investigador</mat-label>
-                <input matInput type="number" formControlName="idInvestigadorDestino" />
-                <mat-error>Ingresa el id del investigador</mat-error>
+                <mat-label>Investigador</mat-label>
+                <mat-select formControlName="idInvestigadorDestino">
+                  @for (inv of investigadores(); track inv.idUsuario) {
+                    <mat-option [value]="inv.idUsuario">{{ inv.nombreCompleto }}</mat-option>
+                  }
+                </mat-select>
+                <mat-error>Elige a un investigador</mat-error>
               </mat-form-field>
               <mat-form-field appearance="fill" class="compartir__mensaje">
                 <mat-label>Mensaje</mat-label>
@@ -119,7 +123,7 @@
         </article>
 
         <article class="tarjeta">
-          <h2>📍 Localidad y georreferencia</h2>
+          <h2>Localidad y georreferencia</h2>
           @if (ubicacion(); as ub) {
             <p class="lugar">{{ ub.direccion || 'Sin dirección' }}</p>
             <div class="datos">
@@ -135,7 +139,7 @@
         </article>
 
         <article class="tarjeta">
-          <h2>🌡 Entorno y microclima</h2>
+          <h2>Entorno y microclima</h2>
           <p class="caja">{{ av.condicionesEntorno || 'Sin datos del entorno.' }}</p>
         </article>
 

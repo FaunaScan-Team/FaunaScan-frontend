@@ -6,6 +6,9 @@ import {PerfilUsuario} from '../models/perfil-usuario';
 import {ProgresoUsuario} from '../models/progreso-usuario';
 import {UsuarioDTO} from '../models/usuario-dto';
 import {Credencial} from '../models/credencial';
+import {CambiarContrasena} from '../models/cambiar-contrasena';
+import {Mensaje} from '../models/mensaje';
+import {Contribucion} from '../models/contribucion';
 
 @Service()
 export class PerfilService {
@@ -28,6 +31,15 @@ export class PerfilService {
 
   listId(idUsuario: number): Observable<UsuarioDTO> {
     return this.httpClient.get<UsuarioDTO>(this.url + '/usuarios/' + idUsuario);
+  }
+
+  // HU-03: cambiar la contraseña (por ejemplo, la temporal que dio el administrador)
+  cambiarContrasena(datos: CambiarContrasena): Observable<Mensaje> {
+    return this.httpClient.put<Mensaje>(this.url + '/usuarios/perfil/contrasena', datos);
+  }
+
+  contribucion(idUsuario: number): Observable<Contribucion> {
+    return this.httpClient.get<Contribucion>(this.url + '/usuarios/' + idUsuario + '/contribucion');
   }
 
   registrarCredencial(idUsuario: number, credencial: Credencial): Observable<UsuarioDTO> {

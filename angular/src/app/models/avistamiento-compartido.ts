@@ -6,4 +6,8 @@ export class AvistamientoCompartido {
   idInvestigadorDestino: number = 0;
   mensaje: string = '';
   fechaCompartido: string = '';
+  // Solo lectura: los llena el backend para mostrar nombres en lugar de ids
+  nombreInvestigadorOrigen: string = '';
+  nombreInvestigadorDestino: string = '';
+  nombreEspecie: string = '';
 }
