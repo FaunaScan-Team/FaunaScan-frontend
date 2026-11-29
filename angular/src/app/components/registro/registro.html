@@ -8,9 +8,9 @@
       <h1 class="auth-split__headline">Únete a<br><span>FaunaScan</span></h1>
       <p class="auth-split__desc">Registra avistamientos y contribuye a la conservación de la fauna silvestre del Perú.</p>
       <div class="auth-split__features">
-        <div class="auth-split__feature"><span class="auth-split__feature-icon">🔍</span><span>Explora especies del catálogo</span></div>
-        <div class="auth-split__feature"><span class="auth-split__feature-icon">🗺️</span><span>Consulta el mapa de avistamientos</span></div>
-        <div class="auth-split__feature"><span class="auth-split__feature-icon">🔔</span><span>Infórmate sobre especies vulnerables</span></div>
+        <div class="auth-split__feature"><span class="auth-split__feature-icon">✓</span><span>Explora especies del catálogo</span></div>
+        <div class="auth-split__feature"><span class="auth-split__feature-icon">✓</span><span>Consulta el mapa de avistamientos</span></div>
+        <div class="auth-split__feature"><span class="auth-split__feature-icon">✓</span><span>Infórmate sobre especies vulnerables</span></div>
       </div>
     </div>
   </aside>
@@ -70,7 +70,7 @@
           <mat-error>Repite tu contraseña</mat-error>
         </mat-form-field>
 
-        <mat-checkbox formControlName="terminos">Acepto los términos de uso</mat-checkbox>
+        <mat-checkbox formControlName="terminos">Acepto los <a routerLink="/terminos" target="_blank" class="enlace-terminos">términos de uso</a></mat-checkbox>
 
         <button type="submit" mat-flat-button class="btn-full" [disabled]="cargando()">
           {{ cargando() ? 'Creando cuenta…' : 'Crear cuenta' }}
