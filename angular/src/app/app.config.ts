@@ -19,7 +19,7 @@ export const appConfig: ApplicationConfig = {
       anchorScrolling: 'enabled',
     })),
     provideHttpClient(withInterceptors([authInterceptor])),
-    // SA-08: service worker para que la app abra sin conexion y se pueda instalar (PWA).
+    // Service worker para que la app abra sin conexion y se pueda instalar (PWA).
     // Solo se activa en el build de produccion (ng build), no con ng serve.
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),

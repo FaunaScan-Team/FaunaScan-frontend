@@ -1,5 +1,4 @@
 import {Component, OnChanges, inject, input, signal} from '@angular/core';
-import {switchMap} from 'rxjs';
 import {CloudinaryService} from '../../servicios/cloudinary.service';
 import {ImagenAvistamientoService} from '../../servicios/imagen-avistamiento.service';
 import {ImagenAvistamiento} from '../../models/imagen-avistamiento';
@@ -44,10 +43,10 @@ export class AdjuntarFoto implements OnChanges {
 
   protected elegir(evento: Event): void {
     const input = evento.target as HTMLInputElement;
-    const archivo = input.files?.[0];
     this.error.set('');
     this.mensaje.set('');
-    if (!archivo) return;
+    if (!input.files || input.files.length === 0) return;
+    const archivo = input.files[0];
 
     if (!TIPOS_PERMITIDOS.includes(archivo.type)) {
       this.error.set('Solo se permiten imágenes JPG, PNG o WEBP.');
@@ -77,18 +76,25 @@ export class AdjuntarFoto implements OnChanges {
     // La primera foto del avistamiento queda como principal (la que se ve en el detalle)
     const esPrincipal = this.imagenes().length === 0;
 
-    this.cloudinaryService.subir(archivo).pipe(
-      switchMap((url) => this.imagenService.insert(this.idAvistamiento(), url, esPrincipal)),
-    ).subscribe({
-      next: (imagen) => {
-        this.imagenes.update((lista) => [...lista, imagen]);
-        this.cancelar();
-        this.subiendo.set(false);
-        this.mensaje.set('Foto adjuntada al avistamiento.');
+    // 1) La foto se sube a Cloudinary; 2) su URL se guarda en nuestra API
+    this.cloudinaryService.subir(archivo).subscribe({
+      next: (url) => {
+        this.imagenService.insert(this.idAvistamiento(), url, esPrincipal).subscribe({
+          next: (imagen) => {
+            this.imagenes.update((lista) => [...lista, imagen]);
+            this.cancelar();
+            this.subiendo.set(false);
+            this.mensaje.set('Foto adjuntada al avistamiento.');
+          },
+          error: () => {
+            this.subiendo.set(false);
+            this.error.set('La foto se subió, pero no se pudo guardar en el avistamiento. Inténtalo de nuevo.');
+          },
+        });
       },
-      error: () => {
+      error: (err) => {
         this.subiendo.set(false);
-        this.error.set('No se pudo subir la foto. Revisa tu conexión e inténtalo de nuevo.');
+        this.error.set(this.cloudinaryService.mensajeError(err));
       },
     });
   }
